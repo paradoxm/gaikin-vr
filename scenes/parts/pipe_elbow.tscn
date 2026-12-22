@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/pipe.gd" id="1"]
+[ext_resource type="PackedScene" path="res://models/pipe_elbow.glb" id="m"]
+
+[sub_resource type="BoxShape3D" id="shape_w"]
+size = Vector3(0.2, 0.11, 0.11)
+
+[sub_resource type="BoxShape3D" id="shape_s"]
+size = Vector3(0.11, 0.11, 0.2)
+
+[node name="PipeElbow" type="RigidBody3D"]
+collision_layer = 2
+collision_mask = 3
+mass = 0.4
+freeze = true
+script = ExtResource("1")
+base_sides = PackedInt32Array(3, 2)
+kind = "pipe"
+
+[node name="ShapeW" type="CollisionShape3D" parent="."]
+position = Vector3(-0.1, 0, 0)
+shape = SubResource("shape_w")
+
+[node name="ShapeS" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0, 0.1)
+shape = SubResource("shape_s")
+
+[node name="Mesh" parent="." instance=ExtResource("m")]

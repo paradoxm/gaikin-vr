@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/item.gd" id="1"]
+[ext_resource type="PackedScene" path="res://models/gasket.glb" id="m"]
+
+[sub_resource type="CylinderShape3D" id="shape"]
+radius = 0.064
+height = 0.024
+
+[node name="Gasket" type="RigidBody3D"]
+collision_layer = 2
+collision_mask = 3
+mass = 0.05
+freeze = true
+script = ExtResource("1")
+kind = "gasket"
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+shape = SubResource("shape")
+
+[node name="Mesh" parent="." instance=ExtResource("m")]

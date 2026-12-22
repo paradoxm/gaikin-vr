@@ -1,0 +1,176 @@
+{
+ "out": "assets/audio",
+ "cache": "audio_src/elevenlabs",
+ "credits": "docs/audio-credits.md",
+ "kept": "tools/kept_sounds.json",
+ "rejected": "tools/rejected_sounds.json",
+ "board": "sounds.html",
+ "board_key": "gaikin_sounds_2",
+ "title": "Гайкин: звуки",
+ "intro": "Звуки сгенерированы в ElevenLabs. Отметь «Заменить» то, что не нравится, и напиши, каким звук должен быть.",
+ "areas": {
+  "water": {
+   "name": "Вода",
+   "where": "кран, трубы, протечки, бочка"
+  },
+  "work": {
+   "name": "Работа руками",
+   "where": "трубы, прокладки, гайки, ключи, вентиль"
+  },
+  "world": {
+   "name": "Мир и победа",
+   "where": "двор, телепорт, конец уровня"
+  }
+ },
+ "events": {
+  "water_stream": {
+   "area": "water",
+   "name": "Струя из открытого конца",
+   "where": "вода льётся из трубы на землю, по кругу",
+   "prompt": "Steady stream of water pouring from an open pipe end onto grass and soil, close up, realistic field recording, no music",
+   "count": 3,
+   "max_seconds": 6,
+   "loop": true,
+   "lufs": -22
+  },
+  "barrel_fill": {
+   "area": "water",
+   "name": "Вода в бочку",
+   "where": "струя наполняет деревянную бочку, по кругу",
+   "prompt": "Water pouring from a pipe into a wooden barrel half full of water, splashing and filling, close up, realistic, no music",
+   "count": 3,
+   "max_seconds": 6,
+   "loop": true,
+   "lufs": -22
+  },
+  "leak_drip": {
+   "area": "water",
+   "name": "Капля из стыка",
+   "where": "стык без прокладки капает в лужу",
+   "prompt": "Single water drop falling from a pipe joint into a small puddle, close, realistic, quiet garden",
+   "count": 3,
+   "max_seconds": 0.8,
+   "lufs": -24
+  },
+  "leak_spray": {
+   "area": "water",
+   "name": "Брызги из стыка",
+   "where": "недотянутая гайка — шипящие брызги, по кругу",
+   "prompt": "Pressurized water spraying and hissing out of a leaking pipe joint, fine spray hitting wood, close up, realistic",
+   "count": 3,
+   "max_seconds": 4,
+   "loop": true,
+   "lufs": -24
+  },
+  "leak_gush": {
+   "area": "water",
+   "name": "Хлещет из стыка",
+   "where": "стык без гайки — вода хлещет веером, по кругу",
+   "prompt": "Water gushing strongly out of a loose pipe connection, splashing on the ground, close, realistic, no music",
+   "count": 2,
+   "max_seconds": 4,
+   "loop": true,
+   "lufs": -22
+  },
+  "pipe_place": {
+   "area": "work",
+   "name": "Труба встала на место",
+   "where": "медная труба легла на верстак и встала в клетку",
+   "prompt": "Short copper pipe placed firmly onto a wooden workbench, single metal clunk on wood, close, realistic",
+   "count": 3,
+   "max_seconds": 0.6,
+   "lufs": -18
+  },
+  "item_drop": {
+   "area": "work",
+   "name": "Деталь упала",
+   "where": "труба, гайка или ключ упали на траву или доски",
+   "prompt": "Small metal plumbing part dropped onto a wooden plank, short clank and bounce, realistic, close",
+   "count": 1,
+   "max_seconds": 0.8,
+   "lufs": -20
+  },
+  "gasket_on": {
+   "area": "work",
+   "name": "Прокладка надета",
+   "where": "резиновая прокладка села на стык",
+   "prompt": "Flat rubber washer pushed onto a brass pipe thread, soft rubbery squeak and small tap, close up, realistic",
+   "count": 1,
+   "max_seconds": 0.5,
+   "lufs": -22
+  },
+  "nut_thread": {
+   "area": "work",
+   "name": "Гайка крутится рукой",
+   "where": "щелчок на каждый поворот гайки по резьбе",
+   "prompt": [
+    "Hand slowly screwing a brass nut onto a threaded brass pipe fitting, soft metallic thread friction scrape, close up, realistic foley",
+    "Fingers turning a heavy brass coupling nut on a pipe thread, quiet grinding metal-on-metal rasp, close up, realistic",
+    "Brass pipe nut spun by hand on a thread, gentle ratcheting zip sound of threads, close up, realistic foley"
+   ],
+   "count": 3,
+   "max_seconds": 0.6,
+   "lufs": -24
+  },
+  "wrench_tighten": {
+   "area": "work",
+   "name": "Затяжка ключом",
+   "where": "ключ дотягивает гайку, на каждый рывок",
+   "prompt": "Steel wrench tightening a brass nut, short metallic creak and squeal of tight thread under force, close up, realistic",
+   "count": 1,
+   "max_seconds": 0.7,
+   "lufs": -20
+  },
+  "nut_tight": {
+   "area": "work",
+   "name": "Гайка затянута",
+   "where": "гайка дотянута до конца",
+   "prompt": "Final tight click of a wrench as a brass pipe nut seats fully, single solid metallic tick, realistic",
+   "count": 3,
+   "max_seconds": 0.4,
+   "lufs": -18
+  },
+  "valve_turn": {
+   "area": "work",
+   "name": "Вентиль",
+   "where": "поворот красного маховика, по кругу пока крутят",
+   "prompt": "Old metal water valve wheel being turned, rusty squeaky stem rotating slowly, close up, realistic",
+   "count": 1,
+   "max_seconds": 2,
+   "loop": true,
+   "lufs": -22
+  },
+  "garden_ambience": {
+   "area": "world",
+   "name": "Двор",
+   "where": "фон всего уровня, по кругу",
+   "prompt": "Peaceful sunny countryside backyard ambience, birds chirping, light breeze in leaves, distant chickens, no people, no music",
+   "count": 2,
+   "max_seconds": 22,
+   "loop": true,
+   "lufs": -30
+  },
+  "teleport": {
+   "area": "world",
+   "name": "Перенос",
+   "where": "прыжок к кругу телепорта",
+   "prompt": "Two quick soft footsteps on short grass, realistic, close",
+   "count": 2,
+   "max_seconds": 0.8,
+   "lufs": -22
+  },
+  "win": {
+   "area": "world",
+   "name": "Победа",
+   "where": "бочка полна, ни капли — конфетти",
+   "prompt": [
+    "Happy crowd of a few people cheering hooray and clapping outdoors in a sunny backyard, short, realistic",
+    "Cheerful bright brass bicycle bell ring twice and a happy whistle, outdoors, realistic",
+    "Small group of children shouting yay and clapping excitedly outdoors, short, realistic"
+   ],
+   "count": 3,
+   "max_seconds": 3,
+   "lufs": -16
+  }
+ }
+}

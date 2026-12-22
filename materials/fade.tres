@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+transparency = 1
+shading_mode = 0
+no_depth_test = true
+render_priority = 127
+albedo_color = Color(0, 0, 0, 0)

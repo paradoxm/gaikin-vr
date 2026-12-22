@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/wrench.gd" id="1"]
+[ext_resource type="PackedScene" path="res://models/wrench_open.glb" id="m"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(0.1, 0.04, 0.5)
+
+[node name="WrenchOpen" type="RigidBody3D" groups=["wrenches"]]
+collision_layer = 2
+collision_mask = 3
+mass = 0.4
+freeze = true
+script = ExtResource("1")
+kind = "wrench"
+
+[node name="Head" type="Marker3D" parent="."]
+position = Vector3(0, 0, -0.291)
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0, -0.163)
+shape = SubResource("shape")
+
+[node name="Mesh" parent="." instance=ExtResource("m")]

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Гайкин — концепты</title>
+<style>
+body{margin:0;font:16px system-ui,sans-serif;background:#1d2430;color:#eef}
+h1{padding:20px 28px 0;margin:0}h2{padding:0 28px;color:#9cf}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(560px,1fr));gap:20px;padding:0 28px 28px}
+figure{margin:0;background:#273142;border-radius:12px;overflow:hidden}
+img{width:100%;display:block;cursor:zoom-in;background:#334}
+figcaption{padding:10px 14px}b{color:#fc6}
+.missing{padding:80px 20px;text-align:center;color:#889}
+#big{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center}
+#big img{max-width:96vw;max-height:96vh;width:auto;cursor:zoom-out}
+</style></head><body>
+<h1>Гайкин: Ни капли! — концепты</h1>
+<div id="rounds"></div>
+<div id="big" onclick="this.style.display='none'"><img></div>
+<script src="concepts.js"></script>
+<script>
+const root=document.getElementById('rounds'),big=document.getElementById('big');
+for(const r of [...ROUNDS].reverse()){
+  root.insertAdjacentHTML('beforeend',`<h2>${r.name}</h2><div class="grid">${r.items.map(i=>
+   `<figure><img src="${i.file}?v=${Date.now()}" onerror="this.outerHTML='<div class=missing>ещё рисуется…</div>'"><figcaption><b>${i.n}.</b> ${i.title}</figcaption></figure>`).join('')}</div>`);
+}
+root.onclick=e=>{if(e.target.tagName==='IMG'){big.querySelector('img').src=e.target.src;big.style.display='flex'}};
+</script></body></html>

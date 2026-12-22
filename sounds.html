@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Гайкин: звуки</title>
+<style>
+:root {
+  /* the default board design (README «Дизайн доски»): near-black blue-grey room, one warm accent, serif titles */
+  --bg: #05080a; --panel: #0f1418; --raised: #1f2b33; --well: #0b1014; --rule: #233038;
+  --text: #eef2f3; --muted: #94a3a8; --dim: #5d6b72;
+  --amber: #f2b56b; --like: #7fd6a8; --replace: #ff9a7a; --focus: #a9c8ff;
+  --display: Georgia, "Noto Serif", serif;
+  --sans: "Noto Sans", "Segoe UI", "Helvetica Neue", Roboto, system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 100px; background: var(--bg); }
+body { margin: 0; color: var(--text); font: 15px/1.5 var(--sans); font-variant-numeric: tabular-nums;
+  -webkit-text-size-adjust: 100%;
+  background: radial-gradient(120% 60% at 50% 0%, #142029 0%, var(--bg) 60%), var(--bg); min-height: 100vh; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.shell { display: grid; grid-template-columns: 290px minmax(0, 1240px); gap: 56px; max-width: 1650px;
+  margin: 0 auto; padding: 36px 28px 96px; }
+
+/* sidebar: progress first, then actions, then the map */
+aside { position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 48px); overflow: auto;
+  scrollbar-width: thin; padding: 0 4px 8px 0; }
+.titlebar { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 22px; }
+h1 { font: 600 30px/1.12 var(--display); margin: 0; flex: 1; letter-spacing: 0.005em; text-wrap: balance; }
+.help { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--rule);
+  background: transparent; color: var(--muted); font-weight: 700; }
+.help:hover, .help[aria-expanded="true"] { border-color: var(--amber); color: var(--amber); }
+.score { display: flex; align-items: baseline; gap: 8px; margin: 0; }
+.score b { font: 600 64px/0.95 var(--display); color: var(--amber); }
+.score span { color: var(--muted); }
+.subscore { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 6px 0 14px; color: var(--muted); }
+.subscore strong { color: var(--text); margin-right: 4px; }
+.subscore .like strong { color: var(--like); } .subscore .replace strong { color: var(--replace); }
+.tape { display: flex; flex-wrap: wrap; gap: 3px; margin: 0 0 18px; }
+.tick { width: 8px; height: 26px; border: 0; padding: 0; border-radius: 3px; background: var(--rule); }
+.tick.heard { background: #8a7f93; } .tick.like { background: var(--like); } .tick.replace { background: var(--replace); }
+.tick.current { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--amber); }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 26px; }
+.filters button { border: 1px solid var(--rule); background: transparent; border-radius: 999px; padding: 5px 12px;
+  min-height: 34px; font-size: 14px; color: var(--muted); }
+.filters button:hover { color: var(--text); border-color: var(--muted); }
+.filters button[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
+.filters span { margin-left: 5px; opacity: 0.75; }
+.send { padding: 16px; border-radius: 14px; background: var(--panel); border: 1px solid var(--rule); margin: 0 0 28px; }
+.send p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+.send code { color: var(--text); font-size: 13px; overflow-wrap: anywhere; }
+.send .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; }
+.primary { border: 0; border-radius: 10px; padding: 10px 16px; min-height: 42px; font-weight: 700;
+  background: var(--amber); color: #1c1309; }
+.primary:hover { filter: brightness(1.06); }
+.linkish { border: 0; background: none; padding: 6px 0; color: var(--text); text-decoration: underline;
+  text-underline-offset: 3px; text-decoration-color: var(--dim); }
+.nav h2 { font: 700 13px/1.3 var(--sans); color: var(--muted); margin: 0 0 8px; }
+.areas { list-style: none; margin: 0; padding: 0; }
+.areas a { display: flex; align-items: center; gap: 10px; padding: 6px 0; text-decoration: none; }
+.areas a:hover span { color: var(--amber); }
+.areas i { width: 10px; height: 10px; border-radius: 50%; background: var(--area); flex: none; }
+.areas small { margin-left: auto; color: var(--muted); }
+.keys-pop { position: fixed; z-index: 6; top: 96px; left: max(28px, calc(50vw - 797px)); width: 360px;
+  background: var(--raised); border: 1px solid var(--rule); border-radius: 14px; padding: 16px 18px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45); }
+.keys-pop h2 { font: 600 20px/1.2 var(--display); margin: 0 0 10px; }
+.keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; margin: 0; font-size: 14px; }
+.keys dt { white-space: nowrap; } .keys dd { margin: 0; color: var(--muted); }
+kbd { font: 700 12px/1 var(--sans); border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 5px;
+  padding: 3px 6px; background: var(--well); color: var(--text); }
+
+/* board */
+main { min-width: 0; }
+.intro { margin: 4px 0 34px; max-width: 64ch; color: var(--muted); font-size: 16px; }
+.area { margin: 0 0 48px; }
+.area > header { margin: 0 0 16px; }
+.area h2 { font: 600 34px/1.1 var(--display); margin: 0; display: flex; align-items: center; gap: 14px; }
+.area h2::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--area);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--area) 30%, transparent); flex: none; }
+.area > header p { margin: 4px 0 0 28px; color: var(--muted); }
+.event { background: var(--panel); border: 1px solid var(--rule); border-radius: 16px; margin: 0 0 18px; overflow: hidden; }
+.event > header { padding: 16px 20px 12px; }
+.event h3 { font: 600 23px/1.2 var(--display); margin: 0 0 2px; }
+.event .where { margin: 0; }
+.event .why { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); }
+.history { margin: 10px 0 0; padding: 8px 12px; border-left: 2px solid var(--amber); background: var(--well);
+  border-radius: 0 8px 8px 0; font-size: 14px; color: var(--muted); }
+.history ul { margin: 2px 0 0; padding-left: 18px; color: var(--text); }
+
+.take { display: grid; grid-template-columns: 44px minmax(0, 1fr) 272px minmax(260px, 340px);
+  grid-template-areas: "play head judge wish" "play wave judge wish" "play transport judge wish" "play source judge wish";
+  grid-template-rows: auto auto auto 1fr; column-gap: 18px; padding: 12px 20px 12px 16px; border-top: 1px solid var(--rule); position: relative;
+  outline: none; transition: background-color .2s; }
+.take::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0;
+  background: transparent; transition: background-color .2s; }
+.take.like::before { background: var(--like); } .take.replace::before { background: var(--replace); }
+.take.current { background: var(--raised); }
+.take.current:focus-visible { box-shadow: inset 0 0 0 2px var(--focus); }
+.play { grid-area: play; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--dim);
+  background: transparent; color: var(--text); display: grid; place-items: center; position: relative; margin-top: 2px;
+  transition: background-color .15s, border-color .15s, transform .15s; }
+.play:hover { border-color: var(--amber); color: var(--amber); }
+.play:active { transform: scale(0.94); }
+.play svg { width: 16px; height: 16px; fill: currentColor; }
+.play .pause, .take.playing .play .start { display: none; }
+.take.playing .play .pause { display: block; }
+.take.playing .play { background: var(--amber); border-color: var(--amber); color: #1c1309; }
+.take.playing .play::after { content: ""; position: absolute; inset: -6px; border-radius: 50%;
+  border: 2px solid var(--amber); animation: pulse 1.4s ease-out infinite; }
+@keyframes pulse { from { opacity: .7; transform: scale(.9); } to { opacity: 0; transform: scale(1.25); } }
+.head { grid-area: head; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; min-height: 22px; }
+.label { font-weight: 700; }
+.badge { font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--amber); color: #1c1309; }
+.heard-mark { font-size: 13px; color: var(--muted); }
+.meta { margin-left: auto; color: var(--muted); font-size: 13.5px; display: flex; gap: 14px; }
+.wave { grid-area: wave; position: relative; height: 34px; margin: 2px 0 0; padding: 5px 0; cursor: pointer;
+  touch-action: none; }
+.music .wave { height: 40px; }
+.wave canvas { display: block; width: 100%; height: 100%; }
+.transport { grid-area: transport; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 2px 0 4px; }
+.transport .time { font-size: 13.5px; color: var(--muted); min-width: 92px; }
+.transport button { border: 1px solid var(--rule); background: transparent; border-radius: 999px; padding: 4px 12px;
+  min-height: 32px; font-size: 13.5px; }
+.transport button:hover { border-color: var(--muted); }
+.transport button[aria-pressed="true"] { background: var(--amber); border-color: var(--amber); color: #1c1309; }
+.source { grid-area: source; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 2px 0 0; }
+.source a { color: var(--text); text-underline-offset: 2px; text-decoration-color: var(--dim); overflow-wrap: anywhere; }
+.source a:hover { text-decoration-color: var(--amber); }
+.judge { grid-area: judge; align-self: center; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; gap: 4px; border-radius: 14px; background: var(--well);
+  border: 1px solid var(--rule); }
+.seg button { display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 10px;
+  background: transparent; color: var(--text); padding: 6px 10px; min-height: 48px; font-weight: 700; font-size: 15.5px;
+  transition: background-color .15s, color .15s; }
+.seg button:hover { color: var(--text); background: var(--raised); }
+.seg svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.seg .like[aria-pressed="true"] { background: var(--like); color: #10261a; }
+.seg .replace[aria-pressed="true"] { background: var(--replace); color: #2e0e09; }
+.seg button[aria-pressed="true"] { animation: pop .22s ease-out; }
+@keyframes pop { 40% { transform: scale(1.06); } }
+.wish { grid-area: wish; display: grid; gap: 4px; align-content: center; }
+.wish span { font-size: 13px; font-weight: 700; color: var(--muted); }
+.note { width: 100%; border: 1px solid var(--rule); border-radius: 10px; padding: 7px 11px; background: var(--well);
+  font-size: 14px; line-height: 1.4; resize: vertical; min-height: 68px; }
+.note::placeholder { color: #998d9f; }
+.note:focus { border-color: var(--amber); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--amber) 25%, transparent); }
+.empty { padding: 40px 0; color: var(--muted); font: 600 24px/1.3 var(--display); }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 16px); opacity: 0; z-index: 7;
+  background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 10px; font-weight: 700;
+  pointer-events: none; transition: opacity .2s, transform .2s; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+[hidden] { display: none !important; }
+.export-bottom { display: none; }
+
+@media (max-width: 1600px) {
+  .take { grid-template-columns: 44px minmax(0, 1fr) 244px minmax(220px, 280px); column-gap: 14px; }
+  .seg button { padding: 6px; gap: 6px; font-size: 15px; }
+}
+@media (max-width: 1400px) {  /* the wish box moves under the row when the board is narrower */
+  .take { grid-template-columns: 44px minmax(0, 1fr) 272px;
+    grid-template-areas: "play head judge" "play wave judge" "play transport judge" "play source judge" ". wish wish"; }
+  .wish { margin-top: 8px; }
+}
+@media (max-width: 1000px) {
+  .shell { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 14px 10px 72px; }
+  aside { display: contents; }  /* lets the sticky bar stick to the whole page, not to the aside */
+  .titlebar { margin: 4px 4px 10px; }
+  h1 { font-size: 24px; }
+  .sticky { position: sticky; top: 0; z-index: 4; margin: 0 -10px 14px; padding: 8px 14px 10px;
+    background: rgba(28, 24, 32, .94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule); }
+  .progress { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 16px; }
+  .score span, .subscore span { white-space: nowrap; }
+  .subscore span:last-child { display: none; }
+  .score b { font-size: 34px; }
+  .subscore { margin: 0; gap: 12px; font-size: 14px; }
+  .tape { display: none; }
+  .filters { flex-wrap: nowrap; overflow-x: auto; margin: 8px 0 0; scrollbar-width: none; }
+  .filters::-webkit-scrollbar { display: none; }
+  .filters button { flex: none; }
+  aside > .send, .nav, .help { display: none; }
+  .export-bottom { display: block; margin: 8px 0 0; }
+  .intro { margin: 0 4px 22px; font-size: 15px; }
+  .area { margin: 0 0 32px; }
+  .area h2 { font-size: 27px; }
+  .area > header { margin: 0 4px 12px; }
+  .event { border-radius: 14px; margin: 0 0 12px; }
+  .event > header { padding: 12px 14px 10px; }
+  .event h3 { font-size: 21px; }
+  .take { grid-template-columns: 44px minmax(0, 1fr);
+    grid-template-areas: "play head" "wave wave" "transport transport" "judge judge" "wish wish" "source source";
+    column-gap: 12px; row-gap: 6px; padding: 10px 14px 12px; }
+  .play { width: 44px; height: 44px; margin: 0; }
+  .head { align-self: center; row-gap: 0; }
+  .meta { margin-left: 0; width: 100%; gap: 10px; }
+  .judge { align-self: auto; }
+  .source { margin: 8px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside>
+  <div class="titlebar"><h1 id="title"></h1>
+    <button type="button" class="help" id="help" aria-expanded="false" aria-controls="keys" title="Клавиши (?)">?</button></div>
+  <div class="sticky">
+    <section class="progress" aria-label="Ход прослушивания">
+      <p class="score" id="score" aria-live="polite"></p>
+      <div class="subscore" id="subscore"></div>
+    </section>
+    <div class="tape" id="tape"></div>
+    <div class="filters" role="group" aria-label="Показать" id="filters"></div>
+  </div>
+  <section class="send" id="export"></section>
+  <nav class="nav" aria-label="Разделы игры"><h2>Разделы игры</h2><ul class="areas" id="areas"></ul></nav>
+</aside>
+<main><p class="intro" id="intro"></p><div id="board"></div></main>
+</div>
+<div class="keys-pop" id="keys" role="dialog" aria-label="Клавиши" hidden>
+  <h2>Клавиши</h2>
+  <dl class="keys">
+    <dt><kbd>Пробел</kbd> <kbd>Enter</kbd></dt><dd>слушать, пауза</dd>
+    <dt><kbd>↓</kbd> <kbd>↑</kbd></dt><dd>следующий, предыдущий</dd>
+    <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>перемотка на 5 секунд</dd>
+    <dt><kbd>1</kbd> <kbd>L</kbd></dt><dd>нравится, дальше</dd>
+    <dt><kbd>2</kbd> <kbd>R</kbd></dt><dd>заменить, дальше</dd>
+    <dt><kbd>N</kbd></dt><dd>пожелание; <kbd>Enter</kbd> готово, <kbd>Shift</kbd>+<kbd>Enter</kbd> новая строка</dd>
+    <dt><kbd>?</kbd></dt><dd>показать или скрыть это окно</dd>
+  </dl>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="application/json" id="data">{"title":"Гайкин: звуки","intro":"Звуки сгенерированы в ElevenLabs. Отметь «Заменить» то, что не нравится, и напиши, каким звук должен быть.","key":"gaikin_sounds_2","accent":"#f2b56b","audio":"assets/audio/","command":"cd /home/pxm/projects/games/gaikin-vr && python3 /home/pxm/projects/game-audio-guide/tools/apply_marks.py sounds.json","notesFile":"tools/sound_notes.json","areas":[{"id":"water","name":"Вода","where":"кран, трубы, протечки, бочка","colour":"#3d6e8c","events":[{"id":"water_stream","name":"Струя из открытого конца","where":"вода льётся из трубы на землю, по кругу","music":false,"notes":[],"takes":[{"name":"water_stream_0","file":"water_stream_0.ogg","title":"Струя из открытого конца","url":"https://elevenlabs.io/app/sound-effects/04e78f69addb","licence":"ElevenLabs","author":"","new":false,"duration":6.0,"lufs":-23.9,"peaks":[0.247,0.206,0.192,0.189,0.177,0.211,0.19,0.223,0.198,0.241,0.285,0.222,0.207,0.321,0.289,0.251,0.293,0.228,0.275,0.262,0.251,0.248,0.24,0.206,0.268,0.278,0.48,0.349,0.418,0.229,0.262,0.221,0.235,0.213,0.253,0.265,0.269,0.591,0.239,0.253,0.237,0.277,0.226,0.425,0.253,0.223,0.184,0.23,0.299,0.248,0.255,0.253,0.26,0.212,0.269,0.435,0.269,0.231,0.213,0.254,0.258,0.257,0.257,0.213,0.252,0.288,0.562,0.266,0.226,0.242,0.269,0.244,0.274,0.271,0.228,0.232,0.23,0.278,0.195,0.232,0.271,0.282,0.249,0.265,0.466,0.287,0.268,0.266,0.22,0.232,0.238,0.273,0.225,0.244,0.246,0.243,0.271,0.261,0.229,0.315,0.211,0.282,0.314,0.232,0.341,0.27,0.217,0.215,0.302,0.205,0.25,0.258,0.24,0.216,0.216,0.212,0.215,0.256,1.0,0.203,0.22,0.3,0.268,0.258,0.247,0.281,0.201,0.197,0.209,0.246,0.238,0.222,0.205,0.217,0.261,0.236,0.188,0.213,0.252,0.282,0.298,0.263,0.248,0.239,0.232,0.233,0.289,0.241,0.23,0.245,0.229,0.21,0.198,0.211,0.256,0.198,0.188,0.161,0.343,0.189]},{"name":"water_stream_1","file":"water_stream_1.ogg","title":"Струя из открытого конца","url":"https://elevenlabs.io/app/sound-effects/97388f1653c7","licence":"ElevenLabs","author":"","new":false,"duration":6.0,"lufs":-24.8,"peaks":[0.445,0.598,0.518,0.635,0.583,0.722,0.628,0.653,0.586,0.67,0.6,0.537,0.536,0.609,0.768,0.904,0.785,0.476,0.657,0.613,0.538,0.732,0.742,0.609,0.536,0.999,0.801,0.588,0.763,0.588,0.811,0.588,0.728,0.648,1.0,0.642,0.537,0.561,0.715,0.77,0.608,0.507,0.547,0.576,0.525,0.674,0.68,0.67,0.578,0.626,0.651,0.711,0.667,0.609,0.59,0.513,0.576,0.622,0.691,0.699,0.721,0.701,0.56,0.56,0.596,0.587,0.575,0.81,0.582,0.639,0.735,0.682,0.649,0.705,0.576,0.685,0.586,0.469,0.567,0.718,0.577,0.703,0.65,0.701,0.621,0.574,0.565,0.588,0.537,0.502,0.792,0.561,0.904,0.593,0.601,0.558,0.448,0.72,0.59,0.858,0.642,0.679,0.603,0.544,0.676,0.82,0.543,0.668,0.784,0.598,0.614,0.658,0.765,0.594,0.627,0.732,0.71,0.665,0.539,0.821,0.696,0.54,0.709,0.581,0.797,0.538,0.56,0.749,0.526,0.831,0.518,0.578,0.759,0.731,0.657,0.601,0.484,0.68,0.797,0.641,0.656,0.701,0.571,0.728,0.53,0.673,0.939,0.662,0.54,0.593,0.799,0.561,0.658,0.702,0.462,0.538,0.675,0.574,0.72,0.488]},{"name":"water_stream_2","file":"water_stream_2.ogg","title":"Струя из открытого конца","url":"https://elevenlabs.io/app/sound-effects/db80a291cd42","licence":"ElevenLabs","author":"","new":false,"duration":6.0,"lufs":-23.9,"peaks":[0.317,0.355,0.432,0.428,0.378,0.327,0.37,0.375,0.391,0.345,0.412,0.401,0.53,0.817,0.472,0.544,0.357,0.382,0.464,0.488,0.596,0.355,0.357,0.446,0.448,0.427,0.421,0.32,0.377,0.466,0.543,0.392,0.419,0.426,0.827,0.487,0.438,0.398,0.352,0.459,0.624,0.49,0.442,0.455,0.435,0.395,0.73,0.433,0.367,0.709,0.583,0.543,0.908,0.324,0.661,0.465,0.432,0.571,0.427,0.405,0.437,0.589,0.327,0.727,0.365,0.51,0.687,0.41,0.432,0.396,0.461,0.466,0.421,0.61,0.398,0.498,0.434,0.547,0.468,0.411,0.525,0.481,0.388,0.533,0.498,0.444,0.464,0.464,0.834,0.438,0.454,0.454,0.436,0.372,0.492,0.389,0.389,0.51,0.463,0.431,0.498,0.362,0.662,0.449,0.437,0.68,0.412,0.374,0.56,0.51,0.394,0.402,0.434,0.405,0.353,1.0,0.379,0.445,0.376,0.47,0.36,0.428,0.419,0.374,0.402,0.369,0.531,0.484,0.333,0.544,0.439,0.392,0.47,0.756,0.402,0.401,0.345,0.363,0.472,0.442,0.521,0.623,0.551,0.449,0.412,0.378,0.399,0.422,0.362,0.467,0.677,0.419,0.334,0.512,0.353,0.34,0.393,0.346,0.321,0.331]}]},{"id":"barrel_fill","name":"Вода в бочку","where":"струя наполняет деревянную бочку, по кругу","music":false,"notes":[],"takes":[{"name":"barrel_fill_0","file":"barrel_fill_0.ogg","title":"Вода в бочку","url":"https://elevenlabs.io/app/sound-effects/0af89588347a","licence":"ElevenLabs","author":"","new":false,"duration":6.0,"lufs":-22.9,"peaks":[0.459,0.33,0.276,0.314,0.375,0.791,0.864,0.323,0.263,0.648,0.48,0.286,0.323,0.336,0.732,0.47,0.292,0.253,0.282,0.448,0.676,0.308,0.284,0.423,0.24,0.304,0.193,0.207,0.338,0.105,0.085,0.032,0.026,0.022,0.044,0.02,0.048,0.081,0.131,0.324,0.126,0.376,0.583,0.688,0.946,0.358,0.976,0.703,0.719,0.641,0.62,0.672,0.443,0.377,0.607,0.574,0.452,0.864,0.713,0.721,0.835,0.868,0.647,0.48,0.62,0.654,0.5,0.442,0.723,0.445,0.909,0.542,0.55,0.646,0.51,0.573,0.531,0.661,0.64,0.662,0.612,0.564,0.408,0.389,0.449,0.493,0.752,0.499,0.448,0.616,0.609,0.673,0.5,0.455,0.656,0.57,0.716,0.356,0.409,0.682,0.647,0.639,0.489,0.447,0.57,0.436,0.545,0.637,0.567,0.463,1.0,0.529,0.469,0.456,0.661,0.636,0.531,0.62,0.911,0.757,0.518,0.292,0.575,0.35,0.588,0.72,0.918,0.587,0.61,0.494,0.477,0.654,0.749,0.959,0.467,0.488,0.54,0.55,0.477,0.809,0.645,0.465,0.705,0.551,0.511,0.367,0.499,0.495,0.529,0.46,0.634,0.341,0.499,0.391,0.409,0.284,0.419,0.518,0.408,0.332]},{"name":"barrel_fill_1","file":"barrel_fill_1.ogg","title":"Вода в бочку","url":"https://elevenlabs.io/app/sound-effects/30cd44b23e82","licence":"ElevenLabs","author":"","new":false,"duration":6.0,"lufs":-19.1,"peaks":[0.662,0.565,0.474,0.555,0.625,0.615,0.505,0.504,0.586,0.424,1.0,0.714,0.82,0.384,0.573,0.558,0.52,0.619,0.823,0.314,0.486,0.23,0.093,0.127,0.082,0.04,0.02,0.015,0.02,0.051,0.042,0.03,0.021,0.017,0.189,0.083,0.03,0.032,0.009,0.011,0.008,0.009,0.009,0.008,0.006,0.007,0.006,0.006,0.006,0.006,0.005,0.006,0.005,0.004,0.005,0.006,0.004,0.004,0.003,0.004,0.004,0.004,0.003,0.003,0.003,0.004,0.003,0.004,0.013,0.021,0.163,0.247,0.54,0.64,0.272,0.311,0.521,0.231,0.268,0.212,0.306,0.264,0.343,0.279,0.346,0.348,0.235,0.411,0.234,0.203,0.292,0.421,0.425,0.237,0.647,0.376,0.359,0.389,0.437,0.342,0.289,0.499,0.243,0.338,0.348,0.397,0.287,0.451,0.33,0.452,0.634,0.434,0.579,0.533,0.581,0.497,0.473,0.675,0.534,0.517,0.489,0.565,0.51,0.489,0.266,0.466,0.489,0.389,0.453,0.505,0.657,0.533,0.483,0.396,0.526,0.587,0.457,0.267,0.421,0.45,0.492,0.622,0.478,0.435,0.37,0.423,0.405,0.473,0.521,0.382,0.708,0.575,0.628,0.316,0.358,0.299,0.322,0.399,0.333,0.471]},{"name":"barrel_fill_2","file":"barrel_fill_2.ogg","title":"Вода в бочку","url":"https://elevenlabs.io/app/sound-effects/662d6fa65b9f","licence":"ElevenLabs","author":"","new":false,"duration":6.0,"lufs":-22.4,"peaks":[0.219,0.322,0.297,0.279,0.325,0.295,0.293,0.197,0.379,0.392,0.298,0.418,0.458,0.322,0.341,0.241,0.324,0.272,0.311,0.263,0.305,0.294,0.303,0.497,0.325,0.294,0.193,0.357,0.338,0.407,0.35,0.264,0.435,0.557,0.31,0.455,0.232,0.45,0.448,0.517,0.375,0.549,0.468,0.589,0.541,0.49,0.395,0.433,0.434,0.368,0.289,1.0,0.328,0.387,0.5,0.839,0.403,0.324,0.429,0.42,0.326,0.314,0.576,0.322,0.313,0.258,0.376,0.36,0.321,0.571,0.326,0.547,0.502,0.381,0.316,0.307,0.327,0.349,0.544,0.419,0.47,0.413,0.657,0.242,0.328,0.869,0.326,0.483,0.395,0.674,0.363,0.553,0.502,0.457,0.353,0.415,0.414,0.562,0.365,0.482,0.379,0.333,0.38,0.469,0.345,0.507,0.34,0.293,0.395,0.457,0.438,0.563,0.373,0.337,0.576,0.341,0.438,0.29,0.402,0.445,0.31,0.383,0.464,0.72,0.32,0.381,0.314,0.728,0.469,0.334,0.345,0.521,0.342,0.306,0.428,0.288,0.625,0.333,0.254,0.404,0.377,0.544,0.557,0.505,0.273,0.47,0.338,0.236,0.302,0.289,0.435,0.382,0.187,0.24,0.245,0.234,0.476,0.389,0.198,0.277]}]},{"id":"leak_drip","name":"Капля из стыка","where":"стык без прокладки капает в лужу","music":false,"notes":[],"takes":[{"name":"leak_drip_0","file":"leak_drip_0.ogg","title":"Капля из стыка","url":"https://elevenlabs.io/app/sound-effects/15aa38e180c1","licence":"ElevenLabs","author":"","new":false,"duration":0.67,"lufs":-24.1,"peaks":[1.0,0.819,0.507,0.446,0.261,0.19,0.151,0.116,0.098,0.041,0.037,0.031,0.011,0.014,0.015,0.018,0.013,0.017,0.02,0.033,0.05,0.045,0.039,0.033,0.03,0.025,0.029,0.025,0.033,0.034,0.025,0.022,0.02,0.017,0.012,0.014,0.012,0.012,0.009,0.009,0.01,0.011,0.013,0.009,0.012,0.012,0.011,0.011,0.011,0.009,0.011,0.011,0.008,0.01,0.014,0.009,0.008,0.01,0.014,0.011,0.013,0.011,0.014,0.012,0.011,0.009,0.012,0.009,0.01,0.011,0.009,0.013,0.029,0.024,0.018,0.016,0.01,0.012,0.009,0.01,0.008,0.007,0.008,0.009,0.007,0.009,0.008,0.009,0.009,0.01,0.01,0.01,0.013,0.015,0.015,0.013,0.011,0.011,0.009,0.007,0.008,0.007,0.008,0.009,0.01,0.014,0.015,0.012,0.01,0.009,0.012,0.011,0.011,0.011,0.007,0.02,0.01,0.014,0.011,0.011,0.011,0.009,0.011,0.008,0.009,0.009,0.01,0.007,0.008,0.009,0.007,0.007,0.01,0.01,0.008,0.008,0.009,0.008,0.008,0.009,0.008,0.01,0.009,0.009,0.007,0.006,0.007,0.007,0.006,0.007,0.005,0.003,0.004,0.005,0.004,0.003,0.003,0.002,0.002,0.002]},{"name":"leak_drip_1","file":"leak_drip_1.ogg","title":"Капля из стыка","url":"https://elevenlabs.io/app/sound-effects/36f6c5a2f3f3","licence":"ElevenLabs","author":"","new":false,"duration":0.76,"lufs":-24.2,"peaks":[0.722,1.0,0.606,0.442,0.29,0.16,0.127,0.115,0.07,0.057,0.032,0.026,0.022,0.021,0.017,0.02,0.017,0.016,0.017,0.024,0.017,0.011,0.011,0.01,0.016,0.015,0.013,0.01,0.013,0.01,0.012,0.009,0.012,0.015,0.024,0.047,0.046,0.023,0.016,0.016,0.013,0.019,0.019,0.021,0.029,0.019,0.017,0.017,0.012,0.014,0.012,0.016,0.012,0.014,0.011,0.01,0.014,0.013,0.014,0.014,0.014,0.022,0.014,0.014,0.014,0.018,0.013,0.014,0.009,0.012,0.008,0.009,0.007,0.01,0.014,0.01,0.01,0.009,0.012,0.012,0.013,0.017,0.011,0.01,0.009,0.011,0.014,0.013,0.014,0.011,0.01,0.013,0.014,0.013,0.01,0.01,0.009,0.013,0.018,0.029,0.019,0.017,0.011,0.011,0.01,0.011,0.011,0.011,0.016,0.012,0.008,0.009,0.009,0.006,0.01,0.01,0.009,0.009,0.009,0.012,0.009,0.01,0.008,0.007,0.01,0.006,0.007,0.008,0.007,0.009,0.008,0.009,0.008,0.007,0.008,0.009,0.008,0.012,0.012,0.007,0.008,0.008,0.009,0.007,0.007,0.008,0.007,0.007,0.006,0.006,0.005,0.005,0.004,0.004,0.004,0.003,0.003,0.002,0.002,0.001]},{"name":"leak_drip_2","file":"leak_drip_2.ogg","title":"Капля из стыка","url":"https://elevenlabs.io/app/sound-effects/af26f0437d40","licence":"ElevenLabs","author":"","new":false,"duration":0.76,"lufs":-24.3,"peaks":[0.246,0.18,0.55,1.0,0.746,0.279,0.255,0.163,0.187,0.089,0.061,0.034,0.041,0.028,0.014,0.014,0.02,0.023,0.016,0.011,0.011,0.012,0.017,0.014,0.016,0.065,0.102,0.341,0.315,0.315,0.183,0.095,0.047,0.041,0.039,0.022,0.013,0.016,0.01,0.009,0.014,0.013,0.01,0.007,0.008,0.009,0.008,0.005,0.006,0.006,0.004,0.006,0.005,0.006,0.005,0.007,0.006,0.008,0.006,0.008,0.006,0.008,0.006,0.006,0.005,0.005,0.009,0.005,0.006,0.004,0.005,0.004,0.005,0.004,0.005,0.005,0.004,0.006,0.007,0.009,0.018,0.012,0.009,0.007,0.007,0.006,0.006,0.005,0.004,0.004,0.005,0.007,0.006,0.005,0.005,0.006,0.007,0.007,0.003,0.005,0.005,0.006,0.005,0.005,0.005,0.005,0.006,0.005,0.006,0.004,0.005,0.006,0.005,0.005,0.004,0.004,0.007,0.004,0.005,0.005,0.006,0.004,0.005,0.006,0.006,0.006,0.004,0.005,0.003,0.005,0.002,0.004,0.004,0.004,0.003,0.003,0.003,0.003,0.003,0.004,0.004,0.003,0.004,0.003,0.003,0.003,0.003,0.004,0.003,0.003,0.002,0.003,0.002,0.003,0.002,0.002,0.002,0.001,0.001,0.001]}]},{"id":"leak_spray","name":"Брызги из стыка","where":"недотянутая гайка — шипящие брызги, по кругу","music":false,"notes":[],"takes":[{"name":"leak_spray_0","file":"leak_spray_0.ogg","title":"Брызги из стыка","url":"https://elevenlabs.io/app/sound-effects/3f3962502ddf","licence":"ElevenLabs","author":"","new":false,"duration":4.0,"lufs":-26.8,"peaks":[0.543,0.553,0.57,0.497,0.644,0.735,0.645,0.596,0.633,0.627,0.677,0.676,0.821,0.623,0.778,0.646,0.602,0.751,0.644,0.696,0.752,0.856,0.686,0.646,0.628,0.688,0.737,0.699,0.713,0.762,0.647,0.666,0.643,0.678,0.731,0.631,0.592,0.77,0.778,0.693,0.604,0.707,0.759,0.677,0.658,0.712,0.711,0.801,0.723,0.703,0.576,0.68,0.687,0.764,0.723,0.858,0.797,0.697,0.792,0.703,0.874,0.744,0.755,0.737,0.705,0.721,0.719,0.878,0.682,0.631,0.996,0.623,0.737,0.62,0.715,0.64,0.634,0.784,0.779,0.646,0.74,0.688,0.766,0.645,0.603,0.619,0.664,0.828,0.671,0.645,0.674,0.681,0.809,0.812,0.674,0.684,0.666,0.891,0.781,0.89,0.695,0.839,0.791,0.73,0.834,0.886,0.624,0.784,0.759,0.69,0.661,0.595,0.612,0.619,0.657,0.741,0.683,0.871,0.58,0.594,0.7,0.737,0.718,0.664,0.697,0.718,0.742,0.79,0.883,1.0,0.824,0.862,0.778,0.775,0.836,0.939,0.654,0.718,0.75,0.858,0.775,0.727,0.702,0.806,0.687,0.687,0.733,0.593,0.592,0.543,0.598,0.755,0.649,0.59,0.57,0.544,0.575,0.688,0.581,0.505]},{"name":"leak_spray_1","file":"leak_spray_1.ogg","title":"Брызги из стыка","url":"https://elevenlabs.io/app/sound-effects/53be91bff785","licence":"ElevenLabs","author":"","new":false,"duration":4.0,"lufs":-28.0,"peaks":[0.565,0.494,0.489,0.54,0.609,0.5,0.51,0.53,0.498,0.559,0.642,0.449,0.549,0.534,0.457,0.591,0.569,0.635,0.593,0.644,0.617,0.554,0.649,0.63,0.606,0.661,0.824,0.602,0.682,0.587,0.543,0.662,0.741,0.671,0.629,0.724,0.558,0.657,0.592,0.636,0.553,0.586,0.655,0.683,0.723,0.726,0.596,0.629,0.551,0.632,0.614,0.675,0.8,0.814,0.742,1.0,0.694,0.608,0.684,0.58,0.718,0.576,0.64,0.703,0.598,0.594,0.545,0.61,0.617,0.618,0.792,0.549,0.704,0.596,0.579,0.623,0.536,0.611,0.59,0.626,0.675,0.673,0.632,0.594,0.734,0.668,0.642,0.607,0.509,0.53,0.448,0.603,0.65,0.663,0.592,0.609,0.638,0.575,0.68,0.487,0.631,0.498,0.572,0.569,0.579,0.528,0.461,0.632,0.558,0.556,0.617,0.576,0.554,0.608,0.565,0.567,0.609,0.581,0.612,0.555,0.464,0.454,0.552,0.596,0.563,0.803,0.65,0.656,0.613,0.619,0.625,0.686,0.579,0.717,0.568,0.661,0.609,0.561,0.638,0.583,0.67,0.736,0.592,0.532,0.623,0.636,0.608,0.587,0.521,0.583,0.494,0.41,0.556,0.698,0.499,0.546,0.501,0.401,0.419,0.436]},{"name":"leak_spray_2","file":"leak_spray_2.ogg","title":"Брызги из стыка","url":"https://elevenlabs.io/app/sound-effects/6332b17070b3","licence":"ElevenLabs","author":"","new":false,"duration":4.0,"lufs":-27.5,"peaks":[0.538,0.712,0.643,0.515,0.611,0.742,0.662,0.668,0.696,0.648,0.679,0.868,0.634,0.74,0.7,0.744,0.751,0.795,0.785,0.703,0.683,0.697,0.685,0.832,0.66,0.863,0.713,0.595,0.607,0.717,0.591,0.708,0.73,0.669,0.705,0.742,0.706,0.665,0.95,0.813,0.68,0.679,0.682,0.824,0.768,0.788,0.688,0.735,0.758,0.693,0.731,0.796,0.793,0.783,0.66,0.698,0.849,0.735,0.806,0.725,0.811,0.721,0.779,0.644,0.686,0.955,0.637,0.711,0.71,0.925,0.913,0.764,0.84,0.775,0.739,0.796,0.633,0.784,0.772,0.665,0.783,0.943,0.772,0.826,0.695,0.962,0.828,0.973,0.755,0.876,0.803,0.908,0.967,0.831,0.766,0.765,0.748,0.727,0.774,0.784,0.702,0.832,0.714,0.797,0.736,0.742,0.743,0.798,0.806,0.904,0.777,0.641,0.81,0.675,0.761,0.84,0.675,0.623,0.772,0.711,0.836,0.712,0.7,0.732,0.762,0.842,1.0,0.74,0.832,0.787,0.785,0.805,0.644,0.709,0.946,0.925,0.831,0.719,0.757,0.735,0.829,0.762,0.915,0.773,0.701,0.811,0.644,0.715,0.696,0.712,0.674,0.73,0.698,0.585,0.657,0.624,0.512,0.574,0.537,0.798]}]},{"id":"leak_gush","name":"Хлещет из стыка","where":"стык без гайки — вода хлещет веером, по кругу","music":false,"notes":[],"takes":[{"name":"leak_gush_0","file":"leak_gush_0.ogg","title":"Хлещет из стыка","url":"https://elevenlabs.io/app/sound-effects/095520c72c58","licence":"ElevenLabs","author":"","new":false,"duration":4.0,"lufs":-22.0,"peaks":[0.51,0.611,0.519,0.489,0.456,0.47,0.501,0.609,0.542,0.542,0.581,0.582,0.608,0.593,0.672,0.689,0.897,0.769,0.995,0.441,0.668,0.676,0.656,0.671,0.653,0.685,0.65,0.686,0.67,0.873,0.724,0.699,0.663,0.704,0.579,0.669,0.779,0.88,0.676,0.896,0.691,0.67,0.686,0.782,0.831,0.732,0.714,0.648,0.622,0.577,0.745,0.771,0.691,0.653,0.631,0.754,0.631,0.749,0.707,0.687,0.871,0.658,0.631,0.833,0.601,0.612,0.602,0.692,0.592,0.512,0.668,0.687,0.663,0.634,0.806,0.564,0.605,0.553,0.602,0.596,0.667,0.662,0.79,0.842,0.963,0.872,0.755,0.698,0.732,0.812,0.73,0.782,0.719,0.643,0.516,0.635,0.834,0.693,0.647,0.678,0.58,0.62,0.611,0.572,0.646,0.651,0.976,0.71,0.731,0.883,0.902,0.949,0.872,0.774,0.533,0.664,0.53,0.567,0.65,0.652,0.63,0.566,0.569,0.608,0.64,0.833,0.83,0.852,0.579,0.72,0.748,0.771,0.784,0.892,0.655,0.668,0.666,0.707,0.754,0.971,0.696,0.622,0.731,1.0,0.729,0.56,0.6,0.564,0.653,0.712,0.61,0.555,0.559,0.562,0.588,0.545,0.56,0.557,0.619,0.559]},{"name":"leak_gush_1","file":"leak_gush_1.ogg","title":"Хлещет из стыка","url":"https://elevenlabs.io/app/sound-effects/ce27020f9f8b","licence":"ElevenLabs","author":"","new":false,"duration":4.0,"lufs":-23.7,"peaks":[0.416,0.411,0.421,0.526,0.369,0.453,0.391,0.372,0.486,0.437,0.505,0.485,0.485,0.502,0.545,0.668,0.489,0.476,0.582,0.427,0.537,0.498,0.554,0.603,0.618,0.526,0.706,0.601,0.483,0.511,0.582,0.537,0.494,0.462,0.539,0.527,0.903,0.593,0.515,0.709,0.54,0.449,0.501,0.471,0.521,0.577,0.522,0.554,0.528,0.721,0.508,0.589,0.466,0.556,0.449,0.583,0.524,0.598,0.494,0.569,0.631,0.449,0.633,0.508,0.552,0.462,0.551,0.511,0.612,0.541,0.436,0.53,0.415,0.496,0.484,0.513,0.59,0.454,0.584,0.526,0.526,0.471,0.537,0.495,0.501,0.535,0.505,0.534,0.576,0.517,0.672,0.542,0.676,0.608,0.509,0.663,0.511,0.45,0.549,0.453,0.564,0.689,0.533,0.49,0.472,0.443,0.604,0.594,0.567,0.582,0.788,0.532,0.554,0.545,0.492,0.581,0.695,0.55,0.506,0.535,0.597,0.561,0.475,0.546,0.647,0.575,0.543,0.531,0.513,0.502,0.578,0.471,0.479,0.712,0.702,1.0,0.53,0.509,0.659,0.442,0.527,0.476,0.62,0.584,0.476,0.446,0.528,0.534,0.518,0.46,0.526,0.475,0.53,0.474,0.449,0.52,0.49,0.394,0.496,0.452]}]}]},{"id":"work","name":"Работа руками","where":"трубы, прокладки, гайки, ключи, вентиль","colour":"#7a5c99","events":[{"id":"pipe_place","name":"Труба встала на место","where":"медная труба легла на верстак и встала в клетку","music":false,"notes":[],"takes":[{"name":"pipe_place_0","file":"pipe_place_0.ogg","title":"Труба встала на место","url":"https://elevenlabs.io/app/sound-effects/06a3b1bbf1e3","licence":"ElevenLabs","author":"","new":false,"duration":0.61,"lufs":-19.9,"peaks":[0.156,0.155,0.129,0.152,1.0,0.908,0.694,0.729,0.615,0.438,0.547,0.429,0.449,0.345,0.264,0.242,0.308,0.238,0.258,0.197,0.194,0.203,0.187,0.192,0.165,0.14,0.157,0.19,0.125,0.095,0.114,0.084,0.065,0.078,0.067,0.065,0.035,0.037,0.033,0.038,0.038,0.033,0.03,0.042,0.026,0.023,0.023,0.028,0.027,0.022,0.017,0.023,0.012,0.01,0.008,0.009,0.009,0.014,0.013,0.015,0.017,0.008,0.01,0.007,0.005,0.007,0.01,0.009,0.01,0.009,0.009,0.005,0.005,0.004,0.007,0.006,0.009,0.008,0.009,0.006,0.004,0.006,0.006,0.008,0.008,0.008,0.006,0.007,0.006,0.005,0.008,0.005,0.009,0.005,0.007,0.005,0.007,0.005,0.007,0.005,0.005,0.004,0.006,0.005,0.006,0.005,0.004,0.003,0.004,0.004,0.002,0.003,0.003,0.003,0.003,0.003,0.004,0.004,0.002,0.002,0.001,0.002,0.003,0.003,0.002,0.002,0.002,0.002,0.002,0.001,0.001,0.001,0.002,0.002,0.001,0.002,0.002,0.002,0.002,0.001,0.001,0.002,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"name":"pipe_place_1","file":"pipe_place_1.ogg","title":"Труба встала на место","url":"https://elevenlabs.io/app/sound-effects/7af0d7deca27","licence":"ElevenLabs","author":"","new":false,"duration":0.6,"lufs":-21.1,"peaks":[0.891,1.0,0.802,0.906,0.558,0.515,0.638,0.529,0.372,0.391,0.311,0.371,0.23,0.226,0.252,0.278,0.257,0.2,0.247,0.211,0.217,0.181,0.135,0.109,0.143,0.068,0.081,0.116,0.075,0.105,0.082,0.102,0.082,0.083,0.061,0.075,0.048,0.063,0.054,0.05,0.051,0.043,0.04,0.034,0.028,0.043,0.032,0.021,0.039,0.034,0.026,0.029,0.022,0.017,0.028,0.017,0.02,0.03,0.021,0.023,0.017,0.019,0.022,0.023,0.02,0.014,0.017,0.018,0.017,0.013,0.017,0.017,0.017,0.019,0.013,0.008,0.008,0.009,0.011,0.017,0.015,0.011,0.012,0.013,0.015,0.008,0.006,0.007,0.01,0.009,0.011,0.007,0.007,0.01,0.009,0.01,0.01,0.007,0.009,0.013,0.012,0.006,0.009,0.007,0.013,0.013,0.006,0.006,0.009,0.01,0.008,0.004,0.005,0.007,0.008,0.006,0.008,0.009,0.013,0.012,0.007,0.006,0.004,0.01,0.013,0.011,0.005,0.005,0.007,0.011,0.01,0.005,0.005,0.004,0.004,0.009,0.009,0.007,0.004,0.003,0.004,0.004,0.003,0.004,0.002,0.003,0.003,0.002,0.002,0.003,0.003,0.002,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.002]},{"name":"pipe_place_2","file":"pipe_place_2.ogg","title":"Труба встала на место","url":"https://elevenlabs.io/app/sound-effects/80d14d263562","licence":"ElevenLabs","author":"","new":false,"duration":0.6,"lufs":-21.4,"peaks":[0.989,0.585,1.0,0.701,0.623,0.804,0.563,0.712,0.53,0.558,0.321,0.239,0.345,0.302,0.343,0.344,0.265,0.317,0.246,0.245,0.274,0.304,0.166,0.189,0.182,0.121,0.161,0.159,0.114,0.116,0.084,0.151,0.14,0.099,0.06,0.121,0.1,0.109,0.106,0.132,0.107,0.104,0.08,0.089,0.075,0.079,0.097,0.097,0.075,0.049,0.04,0.065,0.052,0.051,0.034,0.066,0.03,0.067,0.058,0.033,0.035,0.062,0.038,0.055,0.024,0.038,0.053,0.044,0.047,0.049,0.042,0.043,0.03,0.023,0.025,0.028,0.02,0.024,0.019,0.025,0.032,0.024,0.031,0.027,0.015,0.025,0.022,0.024,0.023,0.022,0.021,0.012,0.016,0.022,0.021,0.021,0.025,0.013,0.012,0.011,0.017,0.013,0.013,0.012,0.024,0.015,0.008,0.02,0.022,0.015,0.019,0.014,0.019,0.02,0.017,0.023,0.013,0.007,0.009,0.019,0.018,0.02,0.019,0.018,0.015,0.015,0.014,0.014,0.012,0.01,0.01,0.011,0.006,0.012,0.011,0.009,0.008,0.006,0.008,0.006,0.009,0.008,0.006,0.003,0.005,0.005,0.004,0.003,0.004,0.002,0.002,0.002,0.002,0.002,0.002,0.001,0.001,0.001,0.001,0.002]}]},{"id":"item_drop","name":"Деталь упала","where":"труба, гайка или ключ упали на траву или доски","music":false,"notes":[],"takes":[{"name":"item_drop_0","file":"item_drop_0.ogg","title":"Деталь упала","url":"https://elevenlabs.io/app/sound-effects/7cf34321841d","licence":"ElevenLabs","author":"","new":false,"duration":0.8,"lufs":-19.8,"peaks":[1.0,0.862,0.796,0.849,0.796,0.652,0.629,0.475,0.353,0.344,0.317,0.227,0.182,0.169,0.172,0.145,0.107,0.108,0.097,0.614,0.544,0.444,0.4,0.328,0.304,0.257,0.198,0.262,0.229,0.257,0.256,0.246,0.223,0.229,0.185,0.257,0.246,0.195,0.182,0.182,0.146,0.174,0.15,0.128,0.125,0.124,0.163,0.181,0.162,0.178,0.137,0.119,0.136,0.153,0.159,0.12,0.127,0.122,0.113,0.104,0.095,0.107,0.094,0.073,0.079,0.069,0.074,0.069,0.058,0.054,0.046,0.038,0.036,0.03,0.035,0.027,0.019,0.02,0.017,0.013,0.012,0.009,0.009,0.008,0.01,0.009,0.008,0.008,0.009,0.01,0.01,0.009,0.011,0.011,0.01,0.011,0.012,0.012,0.011,0.009,0.01,0.01,0.008,0.007,0.006,0.006,0.005,0.004,0.005,0.005,0.006,0.006,0.005,0.005,0.005,0.004,0.006,0.006,0.005,0.006,0.007,0.007,0.007,0.007,0.008,0.007,0.007,0.007,0.007,0.007,0.007,0.007,0.007,0.007,0.007,0.006,0.005,0.006,0.005,0.005,0.004,0.004,0.004,0.004,0.003,0.002,0.002,0.001,0.001,0.001,0.002,0.001,0.001,0.001,0.001,0.002,0.004,0.003,0.002,0.004]}]},{"id":"gasket_on","name":"Прокладка надета","where":"резиновая прокладка села на стык","music":false,"notes":[],"takes":[{"name":"gasket_on_0","file":"gasket_on_0.ogg","title":"Прокладка надета","url":"https://elevenlabs.io/app/sound-effects/1f9c5a36255e","licence":"ElevenLabs","author":"","new":false,"duration":0.48,"lufs":-22.1,"peaks":[0.286,0.589,0.619,0.527,0.643,0.662,0.637,0.509,0.488,0.381,0.411,0.431,0.43,0.46,0.474,0.642,0.603,0.542,0.363,0.406,0.518,0.425,0.524,0.527,0.433,0.371,0.469,0.517,0.456,0.488,0.473,0.613,0.592,0.64,0.606,0.659,0.62,0.676,0.68,0.676,0.541,0.555,0.488,0.481,0.402,0.465,0.701,0.74,0.493,0.528,0.762,0.875,1.0,0.876,0.766,0.603,0.677,0.573,0.31,0.24,0.15,0.174,0.152,0.114,0.054,0.105,0.083,0.17,0.189,0.192,0.162,0.162,0.121,0.046,0.098,0.055,0.084,0.053,0.056,0.057,0.039,0.035,0.046,0.045,0.043,0.035,0.03,0.052,0.048,0.032,0.029,0.042,0.034,0.031,0.029,0.038,0.043,0.042,0.035,0.029,0.019,0.022,0.028,0.039,0.032,0.035,0.029,0.032,0.036,0.042,0.027,0.018,0.018,0.029,0.031,0.034,0.026,0.021,0.016,0.027,0.032,0.025,0.022,0.019,0.016,0.019,0.028,0.028,0.022,0.028,0.026,0.034,0.026,0.025,0.016,0.014,0.018,0.021,0.009,0.02,0.02,0.014,0.015,0.014,0.013,0.008,0.009,0.008,0.011,0.005,0.006,0.006,0.005,0.004,0.003,0.003,0.002,0.002,0.002,0.002]}]},{"id":"nut_thread","name":"Гайка крутится рукой","where":"щелчок на каждый поворот гайки по резьбе","music":false,"notes":[],"takes":[{"name":"nut_thread_0","file":"nut_thread_0.ogg","title":"Гайка крутится рукой","url":"https://elevenlabs.io/app/sound-effects/87a027061c4b","licence":"ElevenLabs","author":"","new":true,"duration":0.6,"lufs":-25.7,"peaks":[0.691,0.682,0.501,0.677,0.582,0.621,0.655,0.7,0.47,0.609,0.47,0.649,0.576,0.673,0.741,0.468,0.543,0.488,0.46,0.432,0.517,0.378,0.364,0.411,0.4,0.4,0.44,0.395,0.548,0.52,0.533,0.614,0.534,0.396,0.659,0.697,0.991,1.0,0.946,0.866,0.761,0.679,0.784,0.707,0.556,0.693,0.668,0.533,0.629,0.513,0.61,0.615,0.562,0.557,0.472,0.396,0.349,0.282,0.236,0.248,0.213,0.216,0.247,0.218,0.274,0.218,0.209,0.203,0.144,0.11,0.101,0.099,0.119,0.059,0.065,0.097,0.084,0.094,0.076,0.074,0.067,0.101,0.098,0.09,0.12,0.09,0.089,0.098,0.081,0.068,0.086,0.106,0.078,0.061,0.093,0.099,0.054,0.035,0.068,0.089,0.102,0.066,0.084,0.096,0.06,0.043,0.08,0.089,0.054,0.074,0.076,0.06,0.089,0.075,0.075,0.062,0.066,0.069,0.026,0.052,0.106,0.103,0.094,0.077,0.096,0.111,0.075,0.05,0.101,0.07,0.046,0.049,0.046,0.057,0.053,0.041,0.069,0.063,0.058,0.046,0.039,0.034,0.02,0.015,0.028,0.024,0.024,0.014,0.02,0.017,0.013,0.013,0.012,0.01,0.009,0.009,0.009,0.006,0.004,0.004]},{"name":"nut_thread_1","file":"nut_thread_1.ogg","title":"Гайка крутится рукой","url":"https://elevenlabs.io/app/sound-effects/89d0c3f7f592","licence":"ElevenLabs","author":"","new":true,"duration":0.6,"lufs":-24.7,"peaks":[0.457,0.402,0.494,0.38,0.404,0.329,0.376,0.406,0.589,0.586,0.605,0.645,0.704,0.803,0.725,0.816,0.807,0.783,0.708,0.667,0.642,0.748,0.868,0.904,0.854,0.667,0.843,0.898,0.637,0.98,0.934,0.868,0.676,0.978,1.0,0.954,0.935,0.926,0.83,0.798,0.827,0.662,0.928,0.762,0.863,0.737,0.624,0.77,0.558,0.702,0.707,0.467,0.609,0.667,0.561,0.555,0.567,0.375,0.247,0.306,0.268,0.312,0.221,0.232,0.258,0.233,0.157,0.148,0.173,0.174,0.127,0.11,0.112,0.074,0.116,0.1,0.068,0.088,0.067,0.069,0.07,0.048,0.053,0.042,0.047,0.046,0.042,0.041,0.034,0.031,0.029,0.036,0.025,0.029,0.029,0.032,0.021,0.022,0.028,0.025,0.024,0.022,0.019,0.016,0.018,0.016,0.018,0.017,0.015,0.018,0.016,0.016,0.011,0.01,0.015,0.007,0.011,0.016,0.015,0.013,0.01,0.01,0.008,0.005,0.007,0.007,0.007,0.006,0.007,0.005,0.006,0.007,0.009,0.006,0.008,0.009,0.008,0.007,0.008,0.008,0.004,0.006,0.005,0.005,0.004,0.005,0.005,0.004,0.005,0.004,0.003,0.004,0.003,0.003,0.003,0.003,0.002,0.002,0.002,0.001]},{"name":"nut_thread_2","file":"nut_thread_2.ogg","title":"Гайка крутится рукой","url":"https://elevenlabs.io/app/sound-effects/ef92289048bd","licence":"ElevenLabs","author":"","new":true,"duration":0.6,"lufs":-23.2,"peaks":[0.268,0.185,0.111,0.113,0.088,0.078,0.057,0.051,0.038,0.03,0.028,0.028,0.044,0.099,0.1,0.102,0.1,0.518,0.597,0.215,0.167,0.081,0.052,0.062,0.057,0.055,0.036,0.023,0.019,0.034,0.112,0.126,0.124,0.392,0.753,0.262,0.245,0.126,0.124,0.13,0.076,0.112,0.129,1.0,0.643,0.672,0.273,0.254,0.248,0.119,0.077,0.191,0.155,0.086,0.104,0.085,0.162,0.724,0.141,0.116,0.137,0.129,0.09,0.068,0.126,0.463,0.281,0.094,0.113,0.105,0.115,0.109,0.099,0.075,0.146,0.37,0.144,0.077,0.065,0.052,0.046,0.047,0.05,0.186,0.353,0.124,0.07,0.065,0.058,0.058,0.026,0.027,0.03,0.018,0.016,0.012,0.009,0.008,0.009,0.008,0.008,0.007,0.01,0.01,0.009,0.011,0.011,0.007,0.007,0.011,0.007,0.013,0.013,0.007,0.006,0.007,0.005,0.006,0.005,0.007,0.004,0.006,0.006,0.01,0.009,0.007,0.007,0.007,0.01,0.008,0.004,0.005,0.007,0.006,0.005,0.004,0.006,0.004,0.003,0.004,0.004,0.005,0.004,0.003,0.004,0.003,0.003,0.003,0.003,0.002,0.002,0.002,0.002,0.001,0.001,0.002,0.002,0.002,0.002,0.002]}]},{"id":"wrench_tighten","name":"Затяжка ключом","where":"ключ дотягивает гайку, на каждый рывок","music":false,"notes":[],"takes":[{"name":"wrench_tighten_0","file":"wrench_tighten_0.ogg","title":"Затяжка ключом","url":"https://elevenlabs.io/app/sound-effects/ce3983015370","licence":"ElevenLabs","author":"","new":false,"duration":0.68,"lufs":-20.1,"peaks":[0.797,0.675,0.519,0.505,0.63,0.543,0.629,0.606,0.513,0.635,0.545,0.57,0.554,0.78,0.802,0.927,0.715,0.88,0.822,0.823,0.902,0.713,0.972,0.85,0.941,0.871,0.854,0.954,0.756,0.785,0.633,0.791,0.632,0.739,0.845,0.785,0.86,0.746,0.797,0.646,1.0,0.648,0.474,0.626,0.795,0.707,0.531,0.397,0.391,0.259,0.364,0.573,0.504,0.512,0.277,0.213,0.147,0.18,0.194,0.151,0.122,0.195,0.82,0.611,0.308,0.209,0.186,0.172,0.126,0.092,0.083,0.073,0.094,0.059,0.044,0.051,0.028,0.02,0.029,0.021,0.028,0.025,0.026,0.04,0.045,0.031,0.032,0.029,0.039,0.042,0.04,0.024,0.023,0.022,0.013,0.013,0.056,0.171,0.168,0.249,0.871,0.669,0.383,0.305,0.133,0.111,0.148,0.104,0.093,0.076,0.061,0.035,0.034,0.032,0.018,0.022,0.021,0.018,0.016,0.014,0.011,0.009,0.007,0.01,0.007,0.006,0.006,0.007,0.008,0.008,0.007,0.007,0.008,0.007,0.008,0.007,0.008,0.008,0.009,0.008,0.009,0.007,0.007,0.007,0.007,0.006,0.007,0.007,0.005,0.006,0.005,0.004,0.004,0.004,0.004,0.002,0.003,0.002,0.002,0.003]}]},{"id":"nut_tight","name":"Гайка затянута","where":"гайка дотянута до конца","music":false,"notes":[],"takes":[{"name":"nut_tight_0","file":"nut_tight_0.ogg","title":"Гайка затянута","url":"https://elevenlabs.io/app/sound-effects/a74461327c93","licence":"ElevenLabs","author":"","new":false,"duration":0.49,"lufs":-24.3,"peaks":[0.152,0.12,0.104,0.103,0.161,0.332,1.0,0.719,0.451,0.462,0.512,0.371,0.373,0.306,0.267,0.237,0.152,0.152,0.137,0.14,0.329,0.479,0.416,0.318,0.266,0.264,0.237,0.197,0.19,0.16,0.147,0.179,0.182,0.326,0.32,0.286,0.228,0.211,0.24,0.178,0.188,0.159,0.133,0.137,0.154,0.155,0.159,0.096,0.15,0.149,0.126,0.145,0.088,0.116,0.157,0.34,0.263,0.174,0.195,0.153,0.143,0.111,0.105,0.065,0.036,0.035,0.028,0.029,0.024,0.022,0.02,0.024,0.015,0.022,0.012,0.015,0.017,0.015,0.015,0.013,0.015,0.013,0.012,0.017,0.011,0.015,0.014,0.014,0.012,0.012,0.015,0.013,0.013,0.012,0.012,0.013,0.017,0.012,0.013,0.012,0.01,0.012,0.01,0.013,0.009,0.01,0.013,0.011,0.012,0.013,0.013,0.012,0.008,0.015,0.011,0.012,0.014,0.013,0.013,0.012,0.013,0.01,0.011,0.015,0.014,0.013,0.012,0.011,0.012,0.01,0.011,0.009,0.01,0.01,0.009,0.01,0.009,0.01,0.009,0.006,0.007,0.008,0.005,0.008,0.005,0.005,0.004,0.005,0.004,0.003,0.002,0.001,0.001,0.001,0.001,0.001,0.0,0.0,0.0,0.0]},{"name":"nut_tight_1","file":"nut_tight_1.ogg","title":"Гайка затянута","url":"https://elevenlabs.io/app/sound-effects/0b7030cd2e16","licence":"ElevenLabs","author":"","new":false,"duration":0.48,"lufs":-19.1,"peaks":[0.277,0.202,0.145,0.106,0.091,0.067,0.046,0.048,0.041,0.042,0.072,0.078,0.165,0.264,0.232,0.216,0.127,0.074,0.086,0.071,0.065,0.064,0.056,0.053,0.088,0.105,0.1,0.12,0.095,0.082,0.144,0.322,1.0,0.752,0.765,0.466,0.345,0.285,0.276,0.237,0.372,0.621,0.745,0.501,0.364,0.221,0.135,0.121,0.072,0.072,0.069,0.061,0.064,0.036,0.033,0.041,0.041,0.138,0.112,0.067,0.071,0.058,0.053,0.04,0.032,0.025,0.023,0.029,0.024,0.027,0.022,0.017,0.019,0.017,0.019,0.016,0.018,0.015,0.016,0.019,0.017,0.019,0.016,0.016,0.018,0.02,0.019,0.021,0.016,0.016,0.024,0.019,0.014,0.017,0.02,0.029,0.038,0.057,0.041,0.033,0.03,0.027,0.028,0.031,0.021,0.021,0.016,0.013,0.016,0.01,0.018,0.014,0.012,0.013,0.014,0.015,0.013,0.011,0.016,0.015,0.017,0.015,0.017,0.015,0.016,0.022,0.021,0.021,0.019,0.016,0.019,0.017,0.014,0.011,0.017,0.014,0.011,0.023,0.019,0.018,0.024,0.06,0.062,0.05,0.043,0.031,0.032,0.023,0.022,0.014,0.019,0.014,0.013,0.012,0.01,0.012,0.01,0.014,0.007,0.011]},{"name":"nut_tight_2","file":"nut_tight_2.ogg","title":"Гайка затянута","url":"https://elevenlabs.io/app/sound-effects/a858eb52ec9c","licence":"ElevenLabs","author":"","new":false,"duration":0.45,"lufs":-18.4,"peaks":[0.153,0.214,0.618,0.753,0.471,0.309,0.293,0.18,0.199,0.214,0.095,0.074,0.07,0.052,0.046,0.045,0.035,0.022,0.02,0.018,0.015,0.009,0.013,0.02,0.011,0.012,0.012,0.022,0.051,0.094,0.101,0.117,0.138,0.145,0.156,0.103,0.288,0.952,1.0,0.388,0.541,0.468,0.499,0.347,0.332,0.242,0.202,0.223,0.137,0.129,0.124,0.16,0.227,0.295,0.323,0.246,0.949,0.983,0.323,0.27,0.294,0.155,0.12,0.095,0.07,0.055,0.049,0.04,0.028,0.017,0.018,0.02,0.025,0.028,0.028,0.021,0.024,0.014,0.019,0.013,0.016,0.013,0.013,0.01,0.015,0.012,0.007,0.014,0.01,0.011,0.01,0.01,0.006,0.012,0.009,0.008,0.009,0.006,0.005,0.009,0.007,0.01,0.011,0.008,0.009,0.006,0.006,0.008,0.013,0.013,0.008,0.006,0.01,0.01,0.005,0.015,0.014,0.012,0.009,0.009,0.01,0.01,0.008,0.012,0.011,0.005,0.007,0.006,0.005,0.007,0.011,0.01,0.005,0.005,0.005,0.005,0.005,0.003,0.003,0.003,0.003,0.004,0.003,0.004,0.004,0.004,0.003,0.003,0.003,0.002,0.002,0.002,0.002,0.002,0.002,0.001,0.001,0.001,0.001,0.001]}]},{"id":"valve_turn","name":"Вентиль","where":"поворот красного маховика, по кругу пока крутят","music":false,"notes":[],"takes":[{"name":"valve_turn_0","file":"valve_turn_0.ogg","title":"Вентиль","url":"https://elevenlabs.io/app/sound-effects/75cb0b477974","licence":"ElevenLabs","author":"","new":false,"duration":2.25,"lufs":-23.9,"peaks":[0.176,0.28,0.671,0.389,0.4,0.242,0.207,0.212,0.153,0.136,0.131,0.165,0.178,0.14,0.147,0.145,0.414,0.612,0.455,0.603,0.537,0.49,0.467,0.249,0.273,0.258,0.167,0.19,0.205,0.166,0.214,0.247,0.231,0.225,0.198,0.164,0.292,0.173,0.148,0.115,0.086,0.098,0.119,0.11,0.119,0.123,0.074,0.099,0.131,0.203,0.162,0.168,0.158,0.279,0.618,0.741,0.686,0.472,0.429,0.266,0.297,0.19,0.156,0.13,0.114,0.103,0.097,0.102,0.109,0.119,0.082,0.081,0.089,0.081,0.247,0.219,0.159,0.151,0.117,0.117,0.158,0.313,0.771,0.641,0.612,0.473,0.35,0.635,0.646,0.809,0.601,0.459,0.392,0.347,0.302,0.231,0.148,0.137,0.148,0.165,0.114,0.126,0.081,0.09,0.099,0.119,0.257,0.276,0.298,0.141,0.11,0.159,0.158,0.284,0.266,0.926,0.613,0.469,0.202,0.325,0.236,0.2,0.167,0.141,0.16,0.196,0.207,0.216,0.131,0.107,0.119,0.117,0.115,0.089,0.078,0.088,0.107,0.103,0.12,0.119,0.188,0.244,1.0,0.451,0.299,0.291,0.297,0.181,0.187,0.162,0.158,0.184,0.167,0.386,0.231,0.23,0.169,0.118,0.187,0.175]}]}]},{"id":"world","name":"Мир и победа","where":"двор, телепорт, конец уровня","colour":"#2e7d6b","events":[{"id":"garden_ambience","name":"Двор","where":"фон всего уровня, по кругу","music":true,"notes":[],"takes":[{"name":"garden_ambience_0","file":"garden_ambience_0.ogg","title":"Двор","url":"https://elevenlabs.io/app/sound-effects/c5326f335a46","licence":"ElevenLabs","author":"","new":false,"duration":22.0,"lufs":-31.3,"peaks":[0.215,0.232,0.261,0.267,0.286,0.246,0.228,0.256,0.355,0.456,0.302,0.335,0.408,0.827,0.598,0.451,0.436,0.518,0.444,0.491,0.367,0.383,0.383,0.402,0.44,0.326,0.308,0.347,0.426,0.39,0.587,0.529,0.404,0.438,0.316,0.422,0.378,0.414,0.484,0.378,0.416,0.488,0.447,0.6,0.788,0.425,0.541,0.785,0.942,0.684,0.501,0.431,0.801,0.414,0.474,0.357,0.45,0.356,0.398,0.334,0.383,0.312,0.306,0.43,0.394,0.41,0.486,0.374,0.397,0.403,0.403,0.455,0.389,0.406,0.312,0.612,0.543,0.449,0.361,0.425,0.5,0.55,0.91,0.693,0.627,0.478,0.701,0.547,0.488,0.947,1.0,0.74,0.564,0.441,0.375,0.377,0.37,0.374,0.519,0.443,0.485,0.469,0.46,0.426,0.363,0.435,0.444,0.23,0.405,0.499,0.411,0.272,0.366,0.348,0.383,0.282,0.458,0.37,0.408,0.288,0.284,0.273,0.301,0.324,0.322,0.486,0.474,0.444,0.455,0.53,0.696,0.809,0.627,0.496,0.414,0.412,0.407,0.36,0.387,0.295,0.272,0.326,0.339,0.29,0.325,0.228,0.185,0.274,0.209,0.225,0.194,0.194,0.251,0.197,0.194,0.174,0.297,0.356,0.249,0.231]},{"name":"garden_ambience_1","file":"garden_ambience_1.ogg","title":"Двор","url":"https://elevenlabs.io/app/sound-effects/755296676938","licence":"ElevenLabs","author":"","new":false,"duration":22.0,"lufs":-33.0,"peaks":[0.512,0.56,0.696,0.607,0.643,0.659,0.738,1.0,0.826,0.866,0.664,0.596,0.613,0.643,0.774,0.616,0.585,0.476,0.618,0.477,0.699,0.409,0.504,0.331,0.323,0.338,0.608,0.456,0.586,0.449,0.433,0.374,0.663,0.504,0.475,0.561,0.236,0.25,0.258,0.256,0.245,0.274,0.265,0.202,0.293,0.27,0.258,0.308,0.315,0.413,0.563,0.463,0.517,0.408,0.495,0.374,0.303,0.312,0.328,0.37,0.36,0.266,0.352,0.385,0.368,0.365,0.306,0.403,0.435,0.48,0.403,0.311,0.261,0.352,0.427,0.369,0.358,0.526,0.477,0.46,0.541,0.465,0.503,0.47,0.664,0.541,0.494,0.506,0.447,0.615,0.427,0.384,0.596,0.588,0.56,0.6,0.561,0.649,0.551,0.492,0.485,0.56,0.516,0.488,0.6,0.547,0.538,0.624,0.46,0.481,0.516,0.408,0.546,0.519,0.503,0.422,0.405,0.377,0.386,0.655,0.363,0.511,0.529,0.419,0.275,0.381,0.644,0.567,0.504,0.358,0.633,0.559,0.505,0.431,0.581,0.312,0.228,0.259,0.227,0.206,0.234,0.264,0.297,0.293,0.26,0.236,0.198,0.235,0.196,0.268,0.219,0.208,0.209,0.223,0.215,0.232,0.22,0.198,0.192,0.212]}]},{"id":"teleport","name":"Перенос","where":"прыжок к кругу телепорта","music":false,"notes":[],"takes":[{"name":"teleport_0","file":"teleport_0.ogg","title":"Перенос","url":"https://elevenlabs.io/app/sound-effects/b04347f4984f","licence":"ElevenLabs","author":"","new":false,"duration":0.8,"lufs":-24.0,"peaks":[0.912,0.756,0.821,0.872,0.76,0.677,0.889,0.768,0.824,0.68,0.677,0.62,0.655,0.616,0.795,0.859,0.639,1.0,0.999,0.729,0.803,0.983,0.829,0.692,0.888,0.853,0.687,0.756,0.82,0.501,0.683,0.572,0.358,0.422,0.336,0.234,0.255,0.222,0.224,0.189,0.167,0.146,0.17,0.13,0.138,0.12,0.124,0.096,0.103,0.084,0.09,0.074,0.058,0.056,0.061,0.054,0.054,0.049,0.046,0.046,0.049,0.043,0.043,0.042,0.05,0.049,0.047,0.045,0.046,0.049,0.048,0.048,0.049,0.041,0.044,0.039,0.046,0.046,0.048,0.045,0.038,0.043,0.04,0.052,0.053,0.053,0.05,0.042,0.044,0.04,0.043,0.047,0.047,0.043,0.042,0.043,0.045,0.048,0.044,0.048,0.049,0.047,0.047,0.046,0.04,0.04,0.041,0.047,0.046,0.048,0.041,0.049,0.047,0.05,0.053,0.036,0.039,0.046,0.045,0.045,0.04,0.038,0.049,0.056,0.062,0.06,0.053,0.05,0.042,0.042,0.047,0.045,0.063,0.049,0.055,0.049,0.049,0.047,0.045,0.045,0.044,0.044,0.043,0.041,0.041,0.041,0.039,0.037,0.04,0.036,0.037,0.034,0.027,0.025,0.023,0.02,0.017,0.014,0.01,0.007]},{"name":"teleport_1","file":"teleport_1.ogg","title":"Перенос","url":"https://elevenlabs.io/app/sound-effects/cb09447a11ed","licence":"ElevenLabs","author":"","new":false,"duration":0.8,"lufs":-23.4,"peaks":[0.877,0.997,1.0,0.845,0.798,0.896,0.892,0.614,0.563,0.564,0.332,0.301,0.318,0.33,0.249,0.333,0.278,0.231,0.154,0.208,0.225,0.161,0.135,0.28,0.339,0.359,0.349,0.184,0.172,0.225,0.267,0.257,0.19,0.141,0.084,0.149,0.159,0.155,0.137,0.101,0.124,0.096,0.056,0.067,0.059,0.06,0.058,0.046,0.092,0.123,0.096,0.104,0.094,0.082,0.098,0.091,0.068,0.07,0.055,0.059,0.067,0.063,0.054,0.065,0.056,0.048,0.036,0.045,0.053,0.053,0.048,0.048,0.045,0.036,0.043,0.031,0.032,0.043,0.049,0.053,0.054,0.053,0.051,0.043,0.039,0.041,0.034,0.034,0.031,0.037,0.03,0.026,0.023,0.026,0.023,0.024,0.028,0.031,0.029,0.023,0.027,0.024,0.026,0.02,0.025,0.026,0.02,0.02,0.021,0.014,0.021,0.019,0.018,0.021,0.024,0.024,0.029,0.022,0.024,0.018,0.022,0.024,0.02,0.02,0.02,0.021,0.022,0.017,0.019,0.016,0.014,0.018,0.017,0.015,0.014,0.019,0.015,0.014,0.009,0.015,0.014,0.012,0.011,0.009,0.01,0.01,0.011,0.01,0.011,0.011,0.009,0.007,0.007,0.007,0.006,0.005,0.004,0.004,0.003,0.003]}]},{"id":"win","name":"Победа","where":"бочка полна, ни капли — конфетти","music":false,"notes":[],"takes":[{"name":"win_0","file":"win_0.ogg","title":"Победа","url":"https://elevenlabs.io/app/sound-effects/2a4028a149bc","licence":"ElevenLabs","author":"","new":true,"duration":2.97,"lufs":-18.6,"peaks":[0.1,0.138,0.258,0.343,0.344,0.445,0.419,0.448,0.575,0.771,0.748,0.714,0.665,0.764,0.731,0.804,0.784,0.841,0.819,1.0,0.864,0.791,0.915,0.789,0.823,0.795,0.725,0.762,0.729,0.986,0.885,0.748,0.868,0.787,0.892,0.889,0.844,0.824,0.783,0.907,0.816,0.829,0.808,0.882,0.776,0.905,0.814,0.764,0.711,0.858,0.685,0.749,0.639,0.678,0.736,0.769,0.606,0.66,0.698,0.776,0.59,0.562,0.568,0.624,0.519,0.589,0.505,0.566,0.587,0.69,0.604,0.55,0.58,0.613,0.61,0.502,0.647,0.513,0.595,0.639,0.507,0.428,0.41,0.382,0.471,0.334,0.338,0.356,0.348,0.479,0.349,0.297,0.368,0.42,0.403,0.375,0.34,0.383,0.363,0.393,0.393,0.394,0.518,0.373,0.343,0.334,0.275,0.325,0.331,0.299,0.273,0.269,0.257,0.185,0.168,0.215,0.204,0.137,0.189,0.185,0.163,0.118,0.143,0.119,0.111,0.125,0.094,0.079,0.084,0.063,0.043,0.034,0.032,0.023,0.022,0.013,0.008,0.007,0.006,0.006,0.005,0.005,0.005,0.006,0.005,0.004,0.004,0.004,0.003,0.004,0.004,0.005,0.004,0.003,0.002,0.002,0.001,0.001,0.001,0.001]},{"name":"win_1","file":"win_1.ogg","title":"Победа","url":"https://elevenlabs.io/app/sound-effects/e8b07fb978e2","licence":"ElevenLabs","author":"","new":true,"duration":2.87,"lufs":-16.0,"peaks":[0.256,0.753,0.834,0.588,0.511,0.606,0.665,0.673,0.663,0.679,0.511,0.2,0.17,0.15,0.114,0.401,0.818,0.974,0.882,0.645,0.665,0.723,0.772,0.815,0.618,0.711,0.783,0.831,0.86,0.369,0.163,0.141,0.162,0.381,1.0,0.89,0.742,0.593,0.776,0.749,0.767,0.874,0.661,0.739,0.709,0.705,0.706,0.548,0.607,0.591,0.495,0.44,0.384,0.409,0.41,0.337,0.318,0.291,0.281,0.272,0.268,0.22,0.223,0.231,0.225,0.19,0.183,0.205,0.199,0.176,0.174,0.168,0.16,0.124,0.136,0.132,0.123,0.116,0.121,0.107,0.105,0.109,0.123,0.115,0.107,0.09,0.087,0.089,0.08,0.078,0.066,0.054,0.062,0.062,0.054,0.056,0.048,0.039,0.035,0.034,0.033,0.032,0.032,0.029,0.025,0.023,0.024,0.023,0.023,0.021,0.021,0.018,0.019,0.02,0.019,0.018,0.017,0.016,0.015,0.017,0.019,0.014,0.014,0.016,0.015,0.011,0.011,0.011,0.011,0.01,0.01,0.01,0.01,0.01,0.009,0.01,0.008,0.008,0.007,0.007,0.006,0.006,0.006,0.006,0.005,0.006,0.005,0.005,0.005,0.004,0.003,0.004,0.005,0.003,0.004,0.003,0.003,0.002,0.001,0.001]},{"name":"win_2","file":"win_2.ogg","title":"Победа","url":"https://elevenlabs.io/app/sound-effects/74b1c67a69f5","licence":"ElevenLabs","author":"","new":true,"duration":2.99,"lufs":-16.4,"peaks":[0.101,0.235,0.316,0.263,0.36,0.418,0.485,0.885,0.938,0.795,0.886,0.982,0.845,0.862,0.786,0.868,0.84,0.777,0.876,0.75,0.858,0.866,0.943,0.963,0.822,0.956,1.0,0.84,0.789,0.804,0.78,0.77,0.765,0.836,0.902,0.723,0.613,0.698,0.657,0.681,0.739,0.726,0.799,0.741,0.762,0.773,0.84,0.783,0.867,0.918,0.745,0.745,0.72,0.695,0.663,0.592,0.761,0.732,0.622,0.655,0.617,0.628,0.549,0.572,0.524,0.467,0.484,0.561,0.569,0.592,0.491,0.475,0.541,0.495,0.489,0.502,0.535,0.528,0.539,0.528,0.624,0.522,0.567,0.589,0.426,0.441,0.449,0.506,0.458,0.57,0.537,0.521,0.41,0.567,0.527,0.548,0.482,0.465,0.48,0.432,0.47,0.506,0.446,0.386,0.36,0.407,0.351,0.395,0.383,0.379,0.413,0.385,0.37,0.301,0.345,0.296,0.332,0.314,0.3,0.381,0.35,0.25,0.287,0.249,0.208,0.188,0.142,0.215,0.201,0.167,0.189,0.226,0.198,0.185,0.155,0.157,0.134,0.106,0.117,0.093,0.074,0.051,0.059,0.06,0.055,0.056,0.023,0.016,0.013,0.008,0.005,0.004,0.003,0.004,0.003,0.003,0.001,0.001,0.001,0.001]}]}]}]}</script>
+<script>
+"use strict";
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const ACCENT = DATA.accent;
+const FILTERS = [["all", "Все"], ["unheard", "Не слушал"], ["replace", "Заменить"], ["new", "Новые"]];
+const ICON_LIKE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
+const ICON_SWAP = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5h9.5L10 3M13 10.5H3.5L6 13"/></svg>';
+// One element for every take: starting a take always stops the one before (one sound at a time, user rule).
+// A board that adds its own players (a demo, transitions) must stop this one first, and be stopped by it.
+const player = new Audio();
+player.preload = "auto";
+const takes = [];
+const byName = {};
+const storedAtStart = (() => { try { return localStorage.getItem(DATA.key) !== null; } catch (error) { return false; } })();
+let state = loadState();
+let filter = "all";
+let current = null;
+let playing = null;
+const loops = {};
+
+function loadState() {
+  let raw = null;
+  try { raw = JSON.parse(localStorage.getItem(DATA.key) || "null"); } catch (error) { raw = null; }
+  if (Array.isArray(raw)) {  // the old board kept only the names marked bad
+    return { marks: Object.fromEntries(raw.map(name => [name, { mark: "replace", note: "" }])), heard: [] };
+  }
+  return { marks: (raw && raw.marks) || {}, heard: (raw && raw.heard) || [], pages: (raw && raw.pages) || {} };
+}
+// Marks are never lost: kept in this browser on every change and, when the board is served by board_server.py, in a
+// draft on disk that a reload in another browser (or after clearing storage) restores from.
+let draftTimer;
+let draftReady = storedAtStart;
+function save() {
+  localStorage.setItem(DATA.key, JSON.stringify(state));
+  if (!draftReady) return;  // the draft on disk is read first, never overwritten by an empty start
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(() => fetch("marks/draft", { method: "PUT", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ board_key: DATA.key, ...state }) }).catch(() => undefined), 300);
+}
+/** A take replaced under the same file name loses the marks made on the old one; the others stay. */
+function forgetReplaced() {
+  for (const area of DATA.areas) for (const event of area.events) for (const take of event.takes) {
+    if (state.pages[take.name] && state.pages[take.name] !== take.url) {
+      delete state.marks[take.name];
+      state.heard = state.heard.filter(name => name !== take.name);
+    }
+    state.pages[take.name] = take.url;
+  }
+}
+// every sound is liked until marked for replacing
+function markOf(name) { const entry = state.marks[name] || { note: "" }; return { ...entry, mark: entry.mark || "like" }; }
+function heard(name) { return state.heard.includes(name); }
+function esc(text) {
+  return String(text).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+}
+function clock(value) {
+  const whole = Math.floor(value);
+  return Math.floor(whole / 60) + ":" + String(whole % 60).padStart(2, "0");
+}
+function seconds(value) { return value >= 15 ? clock(value) : value.toFixed(1).replace(".", ",") + " с"; }
+function plural(count, one, few, many) {
+  const tens = count % 100, units = count % 10;
+  if (tens > 10 && tens < 20) return many;
+  return units === 1 ? one : units > 1 && units < 5 ? few : many;
+}
+
+function render() {
+  document.title = DATA.title;
+  document.getElementById("title").textContent = DATA.title;
+  document.getElementById("intro").textContent = (DATA.intro ? DATA.intro + " " : "") +
+    "Каждая карточка — событие игры, внутри его варианты: игра каждый раз берёт один наугад. " +
+    "Послушайте и отметьте «Нравится» или «Заменить»; что не так — напишите в пожелании.";
+  document.getElementById("board").innerHTML = DATA.areas.map(area => `
+    <section class="area" id="area-${esc(area.id)}" style="--area:${esc(area.colour)}">
+      <header><h2>${esc(area.name)}</h2>${area.where ? `<p>${esc(area.where)}</p>` : ""}</header>
+      ${area.events.map(event => eventHtml(event)).join("")}
+    </section>`).join("") + `<p class="empty" id="empty" hidden></p>
+    <section class="send export-bottom" id="export-bottom"></section>`;
+  document.getElementById("areas").innerHTML = DATA.areas.map(area => `
+    <li><a href="#area-${esc(area.id)}" style="--area:${esc(area.colour)}"><i></i><span>${esc(area.name)}</span>
+    <small>${area.events.reduce((sum, event) => sum + event.takes.length, 0)}</small></a></li>`).join("");
+  document.getElementById("filters").innerHTML = FILTERS.map(([id, label]) =>
+    `<button type="button" data-filter="${id}" aria-pressed="${id === filter}">${label}<span></span></button>`).join("");
+  document.getElementById("tape").innerHTML = takes.map(take =>
+    `<button type="button" class="tick" data-tick="${esc(take.name)}" title="${esc(take.event.name + ", вариант " + take.number)}"
+      aria-label="${esc(take.event.name + ", вариант " + take.number)}"></button>`).join("");
+  for (const take of takes) {
+    take.el = document.getElementById("take-" + take.name);
+    take.wave = take.el.querySelector(".wave");
+    take.canvas = take.wave.querySelector("canvas");
+    take.time = take.el.querySelector(".time");
+    take.tick = document.querySelector(`[data-tick="${take.name}"]`);
+    take.progress = 0;
+    take.el.querySelector(".note").value = markOf(take.name).note || "";
+  }
+}
+
+function eventHtml(event) {
+  const count = event.takes.length;
+  const why = count > 1
+    ? `${count} ${plural(count, "вариант", "варианта", "вариантов")}, игра берёт один наугад.`
+    : "Один вариант, звучит всегда он.";
+  const history = event.notes.length ? `<div class="history">Пожелания прошлых кругов<ul>${event.notes.map(note =>
+    `<li>${esc(note.note)} <span>(${esc(note.file)}${note.mark === "replace" ? ", заменён" : ""})</span></li>`).join("")}</ul></div>` : "";
+  return `<article class="event${event.music ? " music" : ""}" aria-labelledby="ev-${esc(event.id)}">
+    <header><h3 id="ev-${esc(event.id)}">${esc(event.name)}</h3>
+      ${event.where ? `<p class="where">${esc(event.where)}</p>` : ""}
+      <p class="why">${event.music ? "Играет по кругу; «Стык» проигрывает конец и сразу начало. " : ""}${why}</p>${history}</header>
+    ${event.takes.map((take, index) => takeHtml(event, take, index)).join("")}
+  </article>`;
+}
+
+function takeHtml(event, take, index) {
+  Object.assign(take, { event, number: index + 1 });
+  takes.push(take);
+  byName[take.name] = take;
+  const lufs = take.lufs === null ? "" : `<span title="Громкость (интегральная)">${String(Math.round(take.lufs)).replace("-", "−")} LUFS</span>`;
+  const author = take.author ? `<span>автор ${esc(take.author)}</span>` : "";
+  const transport = event.music ? `<div class="transport"><span class="time">0:00 / ${clock(take.duration)}</span>
+      <button type="button" class="loop" aria-pressed="false">По кругу</button>
+      <button type="button" class="seam">Стык</button></div>` : "";
+  const label = `${esc(event.name)}, вариант ${take.number}`;
+  return `<div class="take" id="take-${esc(take.name)}" data-name="${esc(take.name)}" tabindex="-1" aria-label="${label}">
+    <button type="button" class="play" aria-label="Слушать: ${label}">
+      <svg class="start" viewBox="0 0 20 20"><path d="M6 3.5l11 6.5-11 6.5z"/></svg>
+      <svg class="pause" viewBox="0 0 20 20"><path d="M5 3h3.5v14H5zM11.5 3H15v14h-3.5z"/></svg></button>
+    <div class="head"><span class="label">Вариант ${take.number}</span>
+      ${take.new ? `<span class="badge">новый</span>` : ""}<span class="heard-mark"></span>
+      <span class="meta"><span>${event.music ? clock(take.duration) : seconds(take.duration)}</span>${lufs}</span></div>
+    <div class="wave" role="slider" tabindex="-1" aria-label="Перемотка: ${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><canvas></canvas></div>
+    ${transport}
+    <div class="source"><a href="${esc(take.url)}" target="_blank" rel="noopener">${esc(take.title)}</a>${author}
+      <span>${esc(take.licence || "лицензия не указана")}</span><span>${esc(take.file)}</span></div>
+    <div class="judge">
+      <div class="seg" role="group" aria-label="Оценка">
+        <button type="button" class="like" aria-pressed="false">${ICON_LIKE}Нравится</button>
+        <button type="button" class="replace" aria-pressed="false">${ICON_SWAP}Заменить</button></div>
+    </div>
+    <label class="wish"><span>Ваше пожелание</span>
+      <textarea class="note" rows="3" aria-label="Ваше пожелание: ${label}" maxlength="500" placeholder="Например: тише, мягче, короче, без эха"></textarea></label>
+  </div>`;
+}
+
+function drawWave(take) {
+  const canvas = take.canvas;
+  const ratio = window.devicePixelRatio || 1;
+  const width = canvas.clientWidth, height = canvas.clientHeight;
+  if (!width || take.el.hidden) return;
+  if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
+    canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
+  }
+  const context = canvas.getContext("2d");
+  context.setTransform(ratio, 0, 0, ratio, 0, 0);
+  context.clearRect(0, 0, width, height);
+  const pitch = 3, bar = 2;
+  const bars = Math.max(1, Math.floor(width / pitch));
+  const played = take.progress * width;
+  const live = take === playing && !player.paused;
+  const gradient = context.createLinearGradient(0, 0, 0, height);
+  gradient.addColorStop(0, ACCENT + "c0"); gradient.addColorStop(0.5, ACCENT); gradient.addColorStop(1, ACCENT + "c0");
+  for (let index = 0; index < bars; index++) {
+    const from = Math.floor(index * take.peaks.length / bars), to = Math.max(from + 1, Math.floor((index + 1) * take.peaks.length / bars));
+    const peak = Math.max(...take.peaks.slice(from, to));
+    const barHeight = Math.max(2, peak * (height - 2));
+    const left = index * pitch;
+    context.fillStyle = left + bar <= played ? gradient : take === current ? "#9a8fa5" : take.heardOnce ? "#7b7085" : "#5f5668";
+    context.beginPath();
+    if (context.roundRect) context.roundRect(left, (height - barHeight) / 2, bar, barHeight, 1);
+    else context.rect(left, (height - barHeight) / 2, bar, barHeight);
+    context.fill();
+  }
+  if (live || take.progress > 0) {
+    context.fillStyle = "#fff4e2";
+    context.fillRect(Math.min(width - 2, played), 0, 2, height);
+  }
+}
+function drawAll() { for (const take of takes) drawWave(take); }
+
+function passes(take) {
+  if (filter === "unheard") return !heard(take.name);
+  if (filter === "replace") return markOf(take.name).mark === "replace";
+  if (filter === "new") return take.new;
+  return true;
+}
+function visible() { return takes.filter(take => !take.el.hidden); }
+
+function refresh() {
+  let heardCount = 0, likes = 0, replaces = 0, notes = 0;
+  for (const take of takes) {
+    const { mark, note } = markOf(take.name);
+    const isHeard = heard(take.name);
+    heardCount += isHeard; likes += mark === "like"; replaces += mark === "replace"; notes += Boolean(note);
+    take.heardOnce = isHeard;
+    take.el.classList.toggle("like", mark === "like");
+    take.el.classList.toggle("replace", mark === "replace");
+    take.el.querySelector(".seg .like").setAttribute("aria-pressed", mark === "like");
+    take.el.querySelector(".seg .replace").setAttribute("aria-pressed", mark === "replace");
+    take.el.querySelector(".heard-mark").textContent = isHeard ? "прослушан" : "";
+    take.tick.className = "tick" + (mark === "replace" ? " replace" : isHeard ? " heard" : "") + (take === current ? " current" : "");
+    const wasHidden = take.el.hidden;
+    take.el.hidden = !passes(take);
+    if (wasHidden && !take.el.hidden) requestAnimationFrame(() => drawWave(take));
+  }
+  for (const event of document.querySelectorAll(".event")) event.hidden = !event.querySelector(".take:not([hidden])");
+  for (const area of document.querySelectorAll(".area")) area.hidden = !area.querySelector(".event:not([hidden])");
+  const empty = document.getElementById("empty");
+  empty.hidden = visible().length > 0;
+  empty.textContent = { unheard: "Всё прослушано. Осталось отправить отметки.", replace: "Пока ничего не отмечено «Заменить».",
+    new: "Новых звуков нет: все уже одобрены в прошлых кругах." }[filter] || "";
+  document.getElementById("score").innerHTML = `<b>${heardCount}</b><span>из ${takes.length} прослушано</span>`;
+  document.getElementById("subscore").innerHTML =
+    `<span class="like"><strong>${likes}</strong>нравится</span><span class="replace"><strong>${replaces}</strong>заменить</span>` +
+    `<span><strong>${notes}</strong>${plural(notes, "пожелание", "пожелания", "пожеланий")}</span>`;
+  const counts = { all: takes.length, unheard: takes.length - heardCount, replace: replaces, new: takes.filter(take => take.new).length };
+  for (const button of document.querySelectorAll("[data-filter]")) {
+    button.setAttribute("aria-pressed", button.dataset.filter === filter);
+    button.querySelector("span").textContent = counts[button.dataset.filter];
+  }
+  const summary = replaces || notes
+    ? "Пришлите команду в чат или выполните в терминале. Остальные звуки останутся."
+    : "Все звуки пока «Нравится». Отметьте «Заменить» те, что не подходят.";
+  const exportHtml = `<p title="Пожелания сохранятся в ${esc(DATA.notesFile)}">${summary}</p><div class="actions"><button type="button" class="primary" data-send>Отправить агенту</button>
+    <button type="button" class="linkish" data-copy>Скопировать команду</button>
+    <button type="button" class="linkish" data-download>Скачать JSON</button></div>`;
+  document.getElementById("export").innerHTML = exportHtml;
+  document.getElementById("export-bottom").innerHTML = exportHtml;
+}
+
+function select(take, { focus = true, scroll = true } = {}) {
+  const previous = current;
+  if (current) current.el.classList.remove("current");
+  current = take;
+  if (previous) drawWave(previous);
+  if (take) drawWave(take);
+  for (const other of takes) other.tick.classList.toggle("current", other === take);
+  if (!take) return;
+  take.el.classList.add("current");
+  if (focus) take.el.focus({ preventScroll: true });
+  if (scroll) take.el.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+function move(step) {
+  const list = visible();
+  if (!list.length) return;
+  const index = list.indexOf(current);
+  select(list[Math.min(list.length - 1, Math.max(0, index < 0 ? 0 : index + step))]);
+}
+
+function start(take, at) {
+  if (playing !== take) {
+    if (playing) setProgress(playing, 0);
+    player.src = DATA.audio + take.file;
+    playing = take;
+  }
+  player.loop = Boolean(loops[take.name]);
+  const go = () => { if (at !== undefined) player.currentTime = at; player.play().catch(error => {
+    if (error.name === "NotAllowedError") toast("Браузер не дал включить звук: нажмите ещё раз");
+  }); };
+  if (player.readyState >= 1) go(); else player.addEventListener("loadedmetadata", go, { once: true });
+}
+function toggle(take) {
+  select(take, { scroll: false, focus: document.activeElement === document.body || document.activeElement.classList.contains("take") });
+  if (playing === take && !player.paused) player.pause();
+  else start(take, playing === take && !player.ended ? undefined : 0);
+}
+function seekBy(delta) {
+  if (!playing) return;
+  player.currentTime = Math.min(Math.max(0, player.currentTime + delta), (player.duration || playing.duration) - 0.05);
+  setProgress(playing, player.currentTime / (player.duration || playing.duration));
+}
+function setProgress(take, fraction) {
+  take.progress = fraction;
+  take.wave.setAttribute("aria-valuenow", Math.round(fraction * 100));
+  if (take.time) take.time.textContent = clock(fraction * take.duration) + " / " + clock(take.duration);
+  drawWave(take);
+}
+function tick() {
+  if (playing && !player.paused) setProgress(playing, player.duration ? player.currentTime / player.duration : 0);
+  requestAnimationFrame(tick);
+}
+player.addEventListener("play", () => {
+  for (const take of takes) take.el.classList.toggle("playing", take === playing);
+  if (playing && !heard(playing.name)) { state.heard.push(playing.name); save(); refresh(); }
+});
+player.addEventListener("pause", () => { if (playing) { playing.el.classList.remove("playing"); drawWave(playing); } });
+player.addEventListener("ended", () => { if (playing) { playing.el.classList.remove("playing"); setProgress(playing, 0); } });
+player.addEventListener("error", () => toast("Файл не найден: " + (playing ? playing.file : "") + ". Откройте страницу из папки, где она создана."));
+
+function setMark(take, mark, advance) {
+  const entry = { ...markOf(take.name) };
+  entry.mark = mark === "replace" && entry.mark === "replace" ? "like" : mark;
+  state.marks[take.name] = entry;
+  save(); refresh();
+  if (advance && entry.mark) {
+    const list = visible();
+    const next = list[list.indexOf(take) + 1];
+    if (next) { select(next); if (!next.event.music) start(next, 0); }
+  }
+}
+
+function exportJson() {
+  const marks = {};
+  for (const take of takes) {
+    const { mark, note } = markOf(take.name);
+    if (mark || note) marks[take.name] = { mark: mark || "", note: note || "" };
+  }
+  return JSON.stringify({ board_key: DATA.key, marks });
+}
+function copy(text) {
+  const fallback = () => {
+    const area = document.createElement("textarea");
+    area.value = text; document.body.append(area); area.select();
+    const done = document.execCommand("copy"); area.remove();
+    toast(done ? "Команда скопирована" : "Не удалось скопировать: браузер запретил доступ к буферу");
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => toast("Команда скопирована"), fallback);
+  else fallback();
+}
+/** «Отправить агенту»: board_server.py saves the marks and tells the agent; without it, the command is the way. */
+async function send(button) {
+  try {
+    const response = await fetch("marks", { method: "POST", headers: { "Content-Type": "application/json" }, body: exportJson() });
+    if (!response.ok) throw new Error((await response.json()).error || response.status);
+    button.textContent = "Отправлено ✓";
+    setTimeout(() => (button.textContent = "Отправить агенту"), 4000);
+  } catch (error) {
+    toast("Не отправилось: сервер доски не запущен. Нажмите «Скопировать команду» и пришлите её в чат");
+  }
+}
+function download() {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([exportJson()], { type: "application/json" }));
+  link.download = DATA.key + ".json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  toast("Сохранён файл " + link.download);
+}
+let toastTimer = 0;
+function toast(text) {
+  const box = document.getElementById("toast");
+  box.textContent = text; box.classList.add("on");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => box.classList.remove("on"), 2200);
+}
+function toggleKeys(open) {
+  const pop = document.getElementById("keys"), help = document.getElementById("help");
+  pop.hidden = !(open === undefined ? pop.hidden : open);
+  help.setAttribute("aria-expanded", !pop.hidden);
+}
+
+function waveSeek(take, clientX) {
+  const box = take.canvas.getBoundingClientRect();
+  const fraction = Math.min(1, Math.max(0, (clientX - box.left) / box.width));
+  setProgress(take, fraction);
+  start(take, fraction * take.duration);
+}
+
+document.addEventListener("click", event => {
+  const target = event.target;
+  if (target.closest("#help")) return toggleKeys();
+  if (!target.closest("#keys")) toggleKeys(false);
+  if (target.closest("[data-copy]")) return copy(DATA.command + " '" + exportJson().replace(/'/g, "'\\''") + "'");
+  if (target.closest("[data-download]")) return download();
+  if (target.closest("[data-send]")) return send(target.closest("[data-send]"));
+  const filterButton = target.closest("[data-filter]");
+  if (filterButton) { filter = filterButton.dataset.filter; refresh(); if (current && current.el.hidden) select(null); return; }
+  const tickButton = target.closest("[data-tick]");
+  if (tickButton) {
+    const take = byName[tickButton.dataset.tick];
+    if (take.el.hidden) { filter = "all"; refresh(); }
+    return select(take);
+  }
+  const takeEl = target.closest(".take");
+  if (!takeEl) return;
+  const take = byName[takeEl.dataset.name];
+  if (target.closest(".play")) return toggle(take);
+  if (target.closest(".seg .like")) return setMark(take, "like", false);
+  if (target.closest(".seg .replace")) return setMark(take, "replace", false);
+  if (target.closest(".loop")) {
+    loops[take.name] = !loops[take.name];
+    target.closest(".loop").setAttribute("aria-pressed", loops[take.name]);
+    if (playing === take) player.loop = loops[take.name];
+    return;
+  }
+  if (target.closest(".seam")) {
+    loops[take.name] = true;
+    takeEl.querySelector(".loop").setAttribute("aria-pressed", "true");
+    select(take, { scroll: false });
+    return start(take, Math.max(0, take.duration - 4));
+  }
+  if (!target.closest("a, input, textarea, .wish, .wave")) select(take, { scroll: false });
+});
+document.addEventListener("pointerdown", event => {
+  const wave = event.target.closest(".wave");
+  if (!wave) return;
+  const take = byName[wave.closest(".take").dataset.name];
+  select(take, { scroll: false });
+  waveSeek(take, event.clientX);
+});
+document.addEventListener("input", event => {
+  if (!event.target.classList.contains("note")) return;
+  const take = byName[event.target.closest(".take").dataset.name];
+  state.marks[take.name] = { ...markOf(take.name), note: event.target.value };
+  save(); refresh();
+});
+document.addEventListener("focusin", event => {
+  const takeEl = event.target.closest && event.target.closest(".take");
+  if (takeEl && byName[takeEl.dataset.name] !== current) select(byName[takeEl.dataset.name], { focus: false, scroll: false });
+});
+document.addEventListener("keydown", event => {
+  const target = event.target;
+  if (target.matches("input, textarea")) {
+    if (event.key === "Escape" || (event.key === "Enter" && !event.shiftKey)) { event.preventDefault(); target.blur(); if (current) current.el.focus({ preventScroll: true }); }
+    return;
+  }
+  if (event.key === "?") { event.preventDefault(); return toggleKeys(); }
+  if (event.key === "Escape") return toggleKeys(false);
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
+  const onControl = target.matches("button, a") && !target.matches(".play");
+  const take = current;
+  switch (event.code) {
+    case "ArrowDown": case "KeyJ": event.preventDefault(); return move(1);
+    case "ArrowUp": case "KeyK": event.preventDefault(); return move(-1);
+    case "Space": case "Enter": case "NumpadEnter":
+      if (onControl) return;
+      event.preventDefault();
+      return take ? toggle(take) : move(0);
+    case "ArrowLeft": event.preventDefault(); return seekBy(-5);
+    case "ArrowRight": event.preventDefault(); return seekBy(5);
+    case "Digit1": case "Numpad1": case "KeyL": if (take) { event.preventDefault(); setMark(take, "like", true); } return;
+    case "Digit2": case "Numpad2": case "KeyR": if (take) { event.preventDefault(); setMark(take, "replace", true); } return;
+    case "KeyN": if (take) { event.preventDefault(); take.el.querySelector(".note").focus(); } return;
+  }
+});
+
+forgetReplaced();
+save();
+render();
+refresh();
+if (!storedAtStart) fetch("marks/draft").then(response => (response.ok ? response.json() : null)).then(draft => {
+  draftReady = true;
+  if (!draft || draft.board_key !== DATA.key) return;
+  state = { marks: draft.marks || {}, heard: draft.heard || [], pages: draft.pages || {} };
+  forgetReplaced();
+  save();
+  render();
+  refresh();
+}).catch(() => { draftReady = true; });
+new ResizeObserver(drawAll).observe(document.getElementById("board"));
+if (document.fonts) document.fonts.ready.then(drawAll);
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

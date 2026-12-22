@@ -1,0 +1,1046 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level.gd" id="1"]
+[ext_resource type="Material" path="res://materials/grass.tres" id="2"]
+[ext_resource type="PackedScene" path="res://models/workbench.glb" id="3"]
+[ext_resource type="PackedScene" path="res://models/crate.glb" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/parts/pipe_straight.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/parts/pipe_elbow.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/parts/wrench_pipe.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/parts/nut.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/parts/gasket.tscn" id="9"]
+[ext_resource type="Material" path="res://materials/copper.tres" id="10"]
+[ext_resource type="Material" path="res://materials/brass.tres" id="11"]
+[ext_resource type="Material" path="res://materials/pipe_deep.tres" id="12"]
+[ext_resource type="Material" path="res://materials/wood_dark.tres" id="13"]
+[ext_resource type="Script" path="res://scripts/valve.gd" id="14"]
+[ext_resource type="PackedScene" path="res://models/valve_body.glb" id="15"]
+[ext_resource type="PackedScene" path="res://models/valve_wheel.glb" id="16"]
+[ext_resource type="Material" path="res://materials/wall.tres" id="17"]
+[ext_resource type="Material" path="res://materials/roof.tres" id="18"]
+[ext_resource type="PackedScene" path="res://models/window.glb" id="19"]
+[ext_resource type="PackedScene" path="res://models/door.glb" id="20"]
+[ext_resource type="Material" path="res://materials/stone.tres" id="21"]
+[ext_resource type="PackedScene" path="res://models/barrel.glb" id="22"]
+[ext_resource type="Texture2D" path="res://textures/target.png" id="23"]
+[ext_resource type="PackedScene" path="res://scenes/parts/teleport_point.tscn" id="24"]
+[ext_resource type="Material" path="res://materials/fence.tres" id="25"]
+[ext_resource type="Texture2D" path="res://materials/logo.png" id="26"]
+[ext_resource type="Script" path="res://scripts/tutorial.gd" id="27"]
+[ext_resource type="Texture2D" path="res://textures/win.png" id="28"]
+[ext_resource type="PackedScene" path="res://models/fence.glb" id="29"]
+[ext_resource type="Script" path="res://scripts/spin.gd" id="30"]
+[ext_resource type="Material" path="res://materials/red.tres" id="31"]
+[ext_resource type="Material" path="res://materials/yellow.tres" id="32"]
+[ext_resource type="PackedScene" path="res://models/tree.glb" id="33"]
+[ext_resource type="PackedScene" path="res://models/bush.glb" id="34"]
+[ext_resource type="PackedScene" path="res://models/sunflower.glb" id="35"]
+[ext_resource type="PackedScene" path="res://models/garden_bed.glb" id="36"]
+[ext_resource type="PackedScene" path="res://models/stone.glb" id="37"]
+[ext_resource type="Material" path="res://materials/leaf.tres" id="38"]
+[ext_resource type="Script" path="res://scripts/drift.gd" id="39"]
+[ext_resource type="Material" path="res://materials/cloud.tres" id="40"]
+
+[ext_resource type="Script" path="res://scripts/win_panel.gd" id="41"]
+[ext_resource type="Texture2D" path="res://textures/ui/star_on.png" id="42"]
+[ext_resource type="Texture2D" path="res://textures/ui/star_off.png" id="43"]
+[ext_resource type="Texture2D" path="res://textures/ui/replay.png" id="44"]
+[ext_resource type="Texture2D" path="res://textures/ui/home.png" id="45"]
+[ext_resource type="Texture2D" path="res://textures/ui/next.png" id="46"]
+[ext_resource type="Script" path="res://scripts/ui_button.gd" id="47"]
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_0"]
+sky_top_color = Color(0.32, 0.58, 0.95, 1)
+sky_horizon_color = Color(0.78, 0.89, 1, 1)
+ground_bottom_color = Color(0.3, 0.45, 0.25, 1)
+ground_horizon_color = Color(0.7, 0.82, 0.7, 1)
+
+[sub_resource type="Sky" id="Sky_1"]
+sky_material = SubResource("ProceduralSkyMaterial_0")
+
+[sub_resource type="Environment" id="Environment_2"]
+background_mode = 2
+sky = SubResource("Sky_1")
+ambient_light_source = 3
+ambient_light_energy = 0.7
+tonemap_mode = 2
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3"]
+size = Vector3(80, 1, 80)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_4"]
+size = Vector2(80, 80)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5"]
+size = Vector3(1.2, 0.2, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6"]
+size = Vector3(0.8, 0.05, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7"]
+size = Vector3(0.82, 0.16, 0.04)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8"]
+size = Vector3(0.82, 0.16, 0.04)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_9"]
+size = Vector3(0.04, 0.16, 0.82)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_10"]
+size = Vector3(0.04, 0.16, 0.82)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_11"]
+top_radius = 0.045
+bottom_radius = 0.045
+height = 2.6
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_12"]
+top_radius = 0.054
+bottom_radius = 0.054
+height = 0.04
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_13"]
+top_radius = 0.034
+bottom_radius = 0.034
+height = 0.004
+radial_segments = 16
+rings = 1
+
+[sub_resource type="BoxMesh" id="BoxMesh_14"]
+size = Vector3(0.06, 0.86, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_15"]
+size = Vector3(0.06, 0.86, 0.06)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_16"]
+radius = 0.15
+height = 0.1
+
+[sub_resource type="BoxMesh" id="BoxMesh_17"]
+size = Vector3(0.3, 3, 9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_18"]
+size = Vector3(0.9, 0.25, 9.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_19"]
+size = Vector3(0.36, 0.35, 9)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_20"]
+top_radius = 0.045
+bottom_radius = 0.045
+height = 1.55
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_21"]
+top_radius = 0.054
+bottom_radius = 0.054
+height = 0.04
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_22"]
+top_radius = 0.034
+bottom_radius = 0.034
+height = 0.004
+radial_segments = 16
+rings = 1
+
+[sub_resource type="SphereMesh" id="SphereMesh_23"]
+radius = 0.047
+height = 0.094
+radial_segments = 16
+rings = 8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_24"]
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.1
+radial_segments = 16
+rings = 1
+
+[sub_resource type="BoxMesh" id="BoxMesh_25"]
+size = Vector3(0.06, 0.86, 0.06)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_26"]
+radius = 0.33
+height = 0.76
+
+[sub_resource type="BoxMesh" id="BoxMesh_27"]
+size = Vector3(1.5, 0.7, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_28"]
+size = Vector3(0.07, 1.8, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_29"]
+size = Vector3(0.07, 1.8, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_30"]
+size = Vector3(0.04, 0.5, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_31"]
+size = Vector3(0.5, 0.08, 0.01)
+
+[sub_resource type="BoxMesh" id="BoxMesh_32"]
+size = Vector3(0.08, 0.5, 0.01)
+
+[sub_resource type="SphereMesh" id="SphereMesh_33"]
+radius = 1
+height = 2
+radial_segments = 16
+rings = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_34"]
+radius = 1
+height = 2
+radial_segments = 16
+rings = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_35"]
+radius = 1
+height = 2
+radial_segments = 16
+rings = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_36"]
+radius = 1
+height = 2
+radial_segments = 16
+rings = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_37"]
+radius = 1
+height = 2
+radial_segments = 16
+rings = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_38"]
+radius = 1
+height = 2
+radial_segments = 16
+rings = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_39"]
+radius = 3
+height = 6
+radial_segments = 16
+rings = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_40"]
+radius = 2.2
+height = 4.4
+radial_segments = 16
+rings = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_41"]
+radius = 2.4
+height = 4.8
+radial_segments = 16
+rings = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_42"]
+radius = 2
+height = 4
+radial_segments = 16
+rings = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_43"]
+radius = 3
+height = 6
+radial_segments = 16
+rings = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_44"]
+radius = 2.2
+height = 4.4
+radial_segments = 16
+rings = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_45"]
+radius = 2.4
+height = 4.8
+radial_segments = 16
+rings = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_46"]
+radius = 2
+height = 4
+radial_segments = 16
+rings = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_47"]
+radius = 3
+height = 6
+radial_segments = 16
+rings = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_48"]
+radius = 2.2
+height = 4.4
+radial_segments = 16
+rings = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_49"]
+radius = 2.4
+height = 4.8
+radial_segments = 16
+rings = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_50"]
+radius = 2
+height = 4
+radial_segments = 16
+rings = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_51"]
+radius = 3
+height = 6
+radial_segments = 16
+rings = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_52"]
+radius = 2.2
+height = 4.4
+radial_segments = 16
+rings = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_53"]
+radius = 2.4
+height = 4.8
+radial_segments = 16
+rings = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_54"]
+radius = 2
+height = 4
+radial_segments = 16
+rings = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_55"]
+radius = 3
+height = 6
+radial_segments = 16
+rings = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_56"]
+radius = 2.2
+height = 4.4
+radial_segments = 16
+rings = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_57"]
+radius = 2.4
+height = 4.8
+radial_segments = 16
+rings = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_58"]
+radius = 2
+height = 4
+radial_segments = 16
+rings = 8
+
+[node name="Level01" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Env" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_2")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.95, 0.55, 0)
+light_energy = 1.1
+light_color = Color(1, 0.96, 0.88, 1)
+
+[node name="Ground" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Ground"]
+position = Vector3(0, -0.5, 0)
+shape = SubResource("BoxShape3D_3")
+
+[node name="Grass" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("PlaneMesh_4")
+surface_material_override/0 = ExtResource("2")
+
+[node name="Bench" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Bench"]
+position = Vector3(0, 0.75, 0)
+shape = SubResource("BoxShape3D_5")
+
+[node name="Model" parent="Bench" instance=ExtResource("3")]
+
+[node name="PartsTable" type="StaticBody3D" parent="."]
+position = Vector3(-1.05, 0, 0.6)
+
+[node name="Shape" type="CollisionShape3D" parent="PartsTable"]
+position = Vector3(0, 0.675, 0)
+shape = SubResource("BoxShape3D_6")
+
+[node name="Model" parent="PartsTable" instance=ExtResource("4")]
+
+[node name="Wall0" type="CollisionShape3D" parent="PartsTable"]
+position = Vector3(0, 0.76, 0.39)
+shape = SubResource("BoxShape3D_7")
+
+[node name="Wall1" type="CollisionShape3D" parent="PartsTable"]
+position = Vector3(0, 0.76, -0.39)
+shape = SubResource("BoxShape3D_8")
+
+[node name="Wall2" type="CollisionShape3D" parent="PartsTable"]
+position = Vector3(0.39, 0.76, 0)
+shape = SubResource("BoxShape3D_9")
+
+[node name="Wall3" type="CollisionShape3D" parent="PartsTable"]
+position = Vector3(-0.39, 0.76, 0)
+shape = SubResource("BoxShape3D_10")
+
+[node name="Grid" type="Marker3D" parent="."]
+position = Vector3(-0.2, 0.9, -0.2)
+
+[node name="Items" type="Node3D" parent="."]
+
+[node name="PipeStraight1" parent="Items" instance=ExtResource("5")]
+position = Vector3(-1.2, 0.765, 0.3)
+
+[node name="PipeStraight2" parent="Items" instance=ExtResource("5")]
+position = Vector3(-1.2, 0.765, 0.44)
+
+[node name="PipeElbow1" parent="Items" instance=ExtResource("6")]
+position = Vector3(-1.18, 0.765, 0.56)
+
+[node name="PipeElbow2" parent="Items" instance=ExtResource("6")]
+position = Vector3(-0.93, 0.765, 0.56)
+
+[node name="WrenchPipe" parent="Items" instance=ExtResource("7")]
+position = Vector3(0.5, 0.03, 0.85)
+rotation = Vector3(0, 0.6, 0)
+
+[node name="Nut1" parent="Items" instance=ExtResource("8")]
+position = Vector3(-0.76, 0.735, 0.3)
+
+[node name="Nut2" parent="Items" instance=ExtResource("8")]
+position = Vector3(-0.76, 0.735, 0.45)
+
+[node name="Nut3" parent="Items" instance=ExtResource("8")]
+position = Vector3(-0.76, 0.735, 0.6)
+
+[node name="Nut4" parent="Items" instance=ExtResource("8")]
+position = Vector3(-0.76, 0.735, 0.75)
+
+[node name="Nut5" parent="Items" instance=ExtResource("8")]
+position = Vector3(-0.76, 0.735, 0.9)
+
+[node name="Gasket1" parent="Items" instance=ExtResource("9")]
+position = Vector3(-1.3, 0.715, 0.86)
+
+[node name="Gasket2" parent="Items" instance=ExtResource("9")]
+position = Vector3(-1.17, 0.715, 0.86)
+
+[node name="Gasket3" parent="Items" instance=ExtResource("9")]
+position = Vector3(-1.04, 0.715, 0.86)
+
+[node name="Gasket4" parent="Items" instance=ExtResource("9")]
+position = Vector3(-0.91, 0.715, 0.86)
+
+[node name="Source" type="Node3D" parent="."]
+
+[node name="Pipe" type="MeshInstance3D" parent="Source"]
+position = Vector3(-1.72, 0.9, -0.2)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("CylinderMesh_11")
+surface_material_override/0 = ExtResource("10")
+
+[node name="Collar" type="MeshInstance3D" parent="Source"]
+position = Vector3(-0.44, 0.9, -0.2)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("CylinderMesh_12")
+surface_material_override/0 = ExtResource("11")
+
+[node name="Bore" type="MeshInstance3D" parent="Source"]
+position = Vector3(-0.4215, 0.9, -0.2)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("CylinderMesh_13")
+surface_material_override/0 = ExtResource("12")
+
+[node name="Post0" type="MeshInstance3D" parent="Source"]
+position = Vector3(-1.3, 0.43, -0.2)
+mesh = SubResource("BoxMesh_14")
+surface_material_override/0 = ExtResource("13")
+
+[node name="Post1" type="MeshInstance3D" parent="Source"]
+position = Vector3(-2.2, 0.43, -0.2)
+mesh = SubResource("BoxMesh_15")
+surface_material_override/0 = ExtResource("13")
+
+[node name="Valve" type="Node3D" parent="."]
+position = Vector3(-2.6, 0.9, -0.2)
+script = ExtResource("14")
+
+[node name="BodyModel" parent="Valve" instance=ExtResource("15")]
+
+[node name="Wheel" type="Node3D" parent="Valve"]
+position = Vector3(0, 0.21, 0)
+
+[node name="WheelModel" parent="Valve/Wheel" instance=ExtResource("16")]
+
+[node name="Handle" type="Area3D" parent="Valve"]
+position = Vector3(0, 0.21, 0)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape3D" parent="Valve/Handle"]
+shape = SubResource("CylinderShape3D_16")
+
+[node name="House" type="Node3D" parent="."]
+
+[node name="Wall" type="MeshInstance3D" parent="House"]
+position = Vector3(-3.35, 1.5, 0)
+mesh = SubResource("BoxMesh_17")
+surface_material_override/0 = ExtResource("17")
+
+[node name="Roof" type="MeshInstance3D" parent="House"]
+position = Vector3(-3.3, 3.1, 0)
+mesh = SubResource("BoxMesh_18")
+surface_material_override/0 = ExtResource("18")
+
+[node name="Window0" parent="House" instance=ExtResource("19")]
+position = Vector3(-3.2, 1.75, -1.7)
+
+[node name="Window1" parent="House" instance=ExtResource("19")]
+position = Vector3(-3.2, 1.75, 2.4)
+
+[node name="Door" parent="House" instance=ExtResource("20")]
+position = Vector3(-3.2, 0, 0.9)
+
+[node name="Base" type="MeshInstance3D" parent="House"]
+position = Vector3(-3.35, 0.175, 0)
+mesh = SubResource("BoxMesh_19")
+surface_material_override/0 = ExtResource("21")
+
+[node name="Target" type="Node3D" parent="."]
+
+[node name="Pipe" type="MeshInstance3D" parent="Target"]
+position = Vector3(1.175, 0.9, 0.2)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("CylinderMesh_20")
+surface_material_override/0 = ExtResource("10")
+
+[node name="Collar" type="MeshInstance3D" parent="Target"]
+position = Vector3(0.44, 0.9, 0.2)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("CylinderMesh_21")
+surface_material_override/0 = ExtResource("11")
+
+[node name="Bore" type="MeshInstance3D" parent="Target"]
+position = Vector3(0.3985, 0.9, 0.2)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("CylinderMesh_22")
+surface_material_override/0 = ExtResource("12")
+
+[node name="Knee" type="MeshInstance3D" parent="Target"]
+position = Vector3(1.95, 0.9, 0.2)
+mesh = SubResource("SphereMesh_23")
+surface_material_override/0 = ExtResource("10")
+
+[node name="Down" type="MeshInstance3D" parent="Target"]
+position = Vector3(1.95, 0.85, 0.2)
+mesh = SubResource("CylinderMesh_24")
+surface_material_override/0 = ExtResource("10")
+
+[node name="Post" type="MeshInstance3D" parent="Target"]
+position = Vector3(1.2, 0.43, 0.2)
+mesh = SubResource("BoxMesh_25")
+surface_material_override/0 = ExtResource("13")
+
+[node name="Outlet" type="Marker3D" parent="."]
+position = Vector3(1.95, 0.79, 0.2)
+
+[node name="Barrel" type="StaticBody3D" parent="."]
+position = Vector3(1.95, 0, 0.2)
+
+[node name="Shape" type="CollisionShape3D" parent="Barrel"]
+position = Vector3(0, 0.38, 0)
+shape = SubResource("CylinderShape3D_26")
+
+[node name="Model" parent="Barrel" instance=ExtResource("22")]
+
+[node name="Water" type="MeshInstance3D" parent="Barrel"]
+position = Vector3(0, 0.06, 0)
+visible = false
+
+[node name="TargetPivot" type="Node3D" parent="Barrel"]
+rotation = Vector3(0, -1.25558, 0)
+
+[node name="Target" type="Decal" parent="Barrel/TargetPivot"]
+position = Vector3(0, 0.4, 0.25)
+rotation = Vector3(1.5708, 0, 0)
+size = Vector3(0.34, 0.25, 0.34)
+texture_albedo = ExtResource("23")
+
+[node name="AtBench" parent="." instance=ExtResource("24") groups=["teleport_start"]]
+position = Vector3(-0.35, 0, 0.95)
+
+[node name="AtValve" parent="." instance=ExtResource("24")]
+position = Vector3(-2.6, 0, 0.6)
+
+[node name="Board" type="Node3D" parent="."]
+position = Vector3(0, 0, -1)
+
+[node name="Plank" type="MeshInstance3D" parent="Board"]
+position = Vector3(0, 1.4, 0)
+mesh = SubResource("BoxMesh_27")
+surface_material_override/0 = ExtResource("25")
+
+[node name="PostL" type="MeshInstance3D" parent="Board"]
+position = Vector3(-0.7, 0.9, -0.03)
+mesh = SubResource("BoxMesh_28")
+surface_material_override/0 = ExtResource("13")
+
+[node name="PostR" type="MeshInstance3D" parent="Board"]
+position = Vector3(0.7, 0.9, -0.03)
+mesh = SubResource("BoxMesh_29")
+surface_material_override/0 = ExtResource("13")
+
+[node name="Logo" type="Sprite3D" parent="Board"]
+position = Vector3(0, 2.2, 0.03)
+pixel_size = 0.0022
+texture = ExtResource("26")
+
+[node name="Card" type="Sprite3D" parent="Board"]
+position = Vector3(-0.4, 1.4, 0.03)
+pixel_size = 0.0017
+
+[node name="Count" type="Label3D" parent="Board"]
+position = Vector3(0.32, 1.71, 0.03)
+pixel_size = 0.0012
+font_size = 36
+outline_size = 8
+outline_modulate = Color(0.18, 0.09, 0.03, 1)
+modulate = Color(1, 0.85, 0.45, 1)
+text = ""
+
+[node name="Title" type="Label3D" parent="Board"]
+position = Vector3(0.32, 1.66, 0.03)
+pixel_size = 0.0013
+font_size = 60
+outline_size = 14
+outline_modulate = Color(0.18, 0.09, 0.03, 1)
+vertical_alignment = 0
+modulate = Color(1, 0.97, 0.88, 1)
+width = 560
+autowrap_mode = 3
+text = ""
+
+[node name="Hint" type="Label3D" parent="Board"]
+position = Vector3(0.32, 1.38, 0.03)
+pixel_size = 0.0012
+font_size = 40
+outline_size = 10
+outline_modulate = Color(0.18, 0.09, 0.03, 1)
+vertical_alignment = 0
+modulate = Color(1, 0.93, 0.78, 1)
+width = 600
+autowrap_mode = 3
+text = ""
+
+[node name="MenuButton" type="Area3D" parent="Board"]
+position = Vector3(0.92, 1.55, 0.03)
+script = ExtResource("47")
+icon = ExtResource("45")
+size = 0.2
+
+[node name="Label" type="Label3D" parent="Board/MenuButton"]
+position = Vector3(0, -0.15, 0)
+pixel_size = 0.0012
+font_size = 40
+outline_size = 10
+modulate = Color(1, 0.97, 0.88, 1)
+outline_modulate = Color(0.18, 0.09, 0.03, 1)
+text = "В меню"
+
+[node name="Tutorial" type="Node" parent="."]
+script = ExtResource("27")
+card_path = NodePath("../Board/Card")
+title_path = NodePath("../Board/Title")
+hint_path = NodePath("../Board/Hint")
+count_path = NodePath("../Board/Count")
+
+[node name="WinLabel" type="Node3D" parent="."]
+position = Vector3(1.95, 1.75, 0.2)
+script = ExtResource("41")
+star_on = ExtResource("42")
+star_off = ExtResource("43")
+replay_icon = ExtResource("44")
+map_icon = ExtResource("45")
+next_icon = ExtResource("46")
+
+[node name="Banner" type="Sprite3D" parent="WinLabel"]
+pixel_size = 0.0013
+alpha_cut = 0
+texture = ExtResource("28")
+
+[node name="Fence0" parent="." instance=ExtResource("29")]
+position = Vector3(-3.2, 0, -4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.9, 1, 1)
+
+[node name="Fence1" parent="." instance=ExtResource("29")]
+position = Vector3(-1.4, 0, -4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.9, 1, 1)
+
+[node name="Fence2" parent="." instance=ExtResource("29")]
+position = Vector3(0.4, 0, -4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.9, 1, 1)
+
+[node name="Fence3" parent="." instance=ExtResource("29")]
+position = Vector3(2.2, 0, -4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.9, 1, 1)
+
+[node name="Fence4" parent="." instance=ExtResource("29")]
+position = Vector3(4, 0, -4)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Fence5" parent="." instance=ExtResource("29")]
+position = Vector3(4, 0, -2)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Fence6" parent="." instance=ExtResource("29")]
+position = Vector3(4, 0, 0)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Fence7" parent="." instance=ExtResource("29")]
+position = Vector3(4, 0, 2)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Fence8" parent="." instance=ExtResource("29")]
+position = Vector3(4, 0, 4)
+rotation = Vector3(0, 3.14159, 0)
+scale = Vector3(0.9, 1, 1)
+
+[node name="Fence9" parent="." instance=ExtResource("29")]
+position = Vector3(2.2, 0, 4)
+rotation = Vector3(0, 3.14159, 0)
+scale = Vector3(0.9, 1, 1)
+
+[node name="Fence10" parent="." instance=ExtResource("29")]
+position = Vector3(0.4, 0, 4)
+rotation = Vector3(0, 3.14159, 0)
+scale = Vector3(0.9, 1, 1)
+
+[node name="Fence11" parent="." instance=ExtResource("29")]
+position = Vector3(-1.4, 0, 4)
+rotation = Vector3(0, 3.14159, 0)
+scale = Vector3(0.9, 1, 1)
+
+[node name="Whirligig" type="Node3D" parent="."]
+position = Vector3(3.9, 1.45, -2)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="Stick" type="MeshInstance3D" parent="Whirligig"]
+position = Vector3(0, -0.2, 0)
+mesh = SubResource("BoxMesh_30")
+surface_material_override/0 = ExtResource("13")
+
+[node name="Blades" type="Node3D" parent="Whirligig"]
+position = Vector3(0, 0.05, 0.05)
+script = ExtResource("30")
+
+[node name="B1" type="MeshInstance3D" parent="Whirligig/Blades"]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0.3, 0, 0)
+mesh = SubResource("BoxMesh_31")
+surface_material_override/0 = ExtResource("31")
+
+[node name="B2" type="MeshInstance3D" parent="Whirligig/Blades"]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 0.3, 0)
+mesh = SubResource("BoxMesh_32")
+surface_material_override/0 = ExtResource("32")
+
+[node name="Tree0" parent="." instance=ExtResource("33")]
+position = Vector3(6, 0, -6)
+rotation = Vector3(0, 0.3, 0)
+scale = Vector3(1.2, 1.2, 1.2)
+
+[node name="Tree1" parent="." instance=ExtResource("33")]
+position = Vector3(2, 0, -7)
+rotation = Vector3(0, 1.5, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Tree2" parent="." instance=ExtResource("33")]
+position = Vector3(-1.5, 0, -7.5)
+rotation = Vector3(0, 2.2, 0)
+scale = Vector3(1.3, 1.3, 1.3)
+
+[node name="Tree3" parent="." instance=ExtResource("33")]
+position = Vector3(7, 0, 1.5)
+rotation = Vector3(0, 0.9, 0)
+scale = Vector3(1.1, 1.1, 1.1)
+
+[node name="Tree4" parent="." instance=ExtResource("33")]
+position = Vector3(5.5, 0, 6)
+rotation = Vector3(0, 2.8, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Bush0" parent="." instance=ExtResource("34")]
+position = Vector3(3.5, 0, -3.5)
+scale = Vector3(1.2, 1.2, 1.2)
+
+[node name="Bush1" parent="." instance=ExtResource("34")]
+position = Vector3(2.7, 0, -3.6)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Bush2" parent="." instance=ExtResource("34")]
+position = Vector3(-2.8, 0, -3.5)
+scale = Vector3(1.1, 1.1, 1.1)
+
+[node name="Bush3" parent="." instance=ExtResource("34")]
+position = Vector3(3.5, 0, 3.4)
+scale = Vector3(1, 1, 1)
+
+[node name="Bush4" parent="." instance=ExtResource("34")]
+position = Vector3(-2.7, 0, 3.5)
+scale = Vector3(1.3, 1.3, 1.3)
+
+[node name="Bush5" parent="." instance=ExtResource("34")]
+position = Vector3(0.6, 0, 3.6)
+scale = Vector3(0.8, 0.8, 0.8)
+
+[node name="GardenBed" parent="." instance=ExtResource("36")]
+position = Vector3(1.2, 0, -3.3)
+
+[node name="GardenBed2" parent="." instance=ExtResource("36")]
+position = Vector3(-0.6, 0, -3.3)
+
+[node name="Sunflower0" parent="." instance=ExtResource("35")]
+position = Vector3(2.3, 0, -3.7)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Sunflower1" parent="." instance=ExtResource("35")]
+position = Vector3(2.6, 0, -3.7)
+rotation = Vector3(0, 0.3, 0)
+scale = Vector3(1, 1.08, 1)
+
+[node name="Sunflower2" parent="." instance=ExtResource("35")]
+position = Vector3(2.9, 0, -3.7)
+rotation = Vector3(0, 0.6, 0)
+scale = Vector3(1, 1.16, 1)
+
+[node name="Sunflower3" parent="." instance=ExtResource("35")]
+position = Vector3(-1.7, 0, -3.7)
+rotation = Vector3(0, 0.9, 0)
+scale = Vector3(1, 1.24, 1)
+
+[node name="Sunflower4" parent="." instance=ExtResource("35")]
+position = Vector3(-2, 0, -3.7)
+rotation = Vector3(0, 1.2, 0)
+scale = Vector3(1, 1.32, 1)
+
+[node name="Stone0" parent="." instance=ExtResource("37")]
+position = Vector3(-2.7, 0, 0.9)
+rotation = Vector3(0, 0.2, 0)
+
+[node name="Stone1" parent="." instance=ExtResource("37")]
+position = Vector3(-2.1, 0, 1.1)
+rotation = Vector3(0, 1, 0)
+
+[node name="Stone2" parent="." instance=ExtResource("37")]
+position = Vector3(-1.5, 0, 1.3)
+rotation = Vector3(0, 0.4, 0)
+
+[node name="Stone3" parent="." instance=ExtResource("37")]
+position = Vector3(-0.95, 0, 1.5)
+rotation = Vector3(0, 1.6, 0)
+
+[node name="Hill0" type="MeshInstance3D" parent="."]
+position = Vector3(-20, -1, -45)
+mesh = SubResource("SphereMesh_33")
+surface_material_override/0 = ExtResource("38")
+scale = Vector3(18, 6, 18)
+
+[node name="Hill1" type="MeshInstance3D" parent="."]
+position = Vector3(10, -1, -55)
+mesh = SubResource("SphereMesh_34")
+surface_material_override/0 = ExtResource("38")
+scale = Vector3(25, 9, 25)
+
+[node name="Hill2" type="MeshInstance3D" parent="."]
+position = Vector3(40, -1, -35)
+mesh = SubResource("SphereMesh_35")
+surface_material_override/0 = ExtResource("38")
+scale = Vector3(20, 7, 20)
+
+[node name="Hill3" type="MeshInstance3D" parent="."]
+position = Vector3(45, -1, 10)
+mesh = SubResource("SphereMesh_36")
+surface_material_override/0 = ExtResource("38")
+scale = Vector3(22, 6, 22)
+
+[node name="Hill4" type="MeshInstance3D" parent="."]
+position = Vector3(-10, -1, 50)
+mesh = SubResource("SphereMesh_37")
+surface_material_override/0 = ExtResource("38")
+scale = Vector3(25, 8, 25)
+
+[node name="Hill5" type="MeshInstance3D" parent="."]
+position = Vector3(-45, -1, 0)
+mesh = SubResource("SphereMesh_38")
+surface_material_override/0 = ExtResource("38")
+scale = Vector3(20, 7, 20)
+
+[node name="Cloud0" type="Node3D" parent="."]
+position = Vector3(-30, 20, -35)
+script = ExtResource("39")
+speed = 0.6
+
+[node name="Puff0" type="MeshInstance3D" parent="Cloud0"]
+position = Vector3(0, 0, 0)
+mesh = SubResource("SphereMesh_39")
+surface_material_override/0 = ExtResource("40")
+scale = Vector3(1, 0.75, 1)
+
+[node name="Puff1" type="MeshInstance3D" parent="Cloud0"]
+position = Vector3(3, -0.5, 0)
+mesh = SubResource("SphereMesh_40")
+surface_material_override/0 = ExtResource("40")
+scale = Vector3(1, 0.75, 1)
+
+[node name="Puff2" type="MeshInstance3D" parent="Cloud0"]
+position = Vector3(-3, -0.6, 0)
+mesh = SubResource("SphereMesh_41")
+surface_material_override/0 = ExtResource("40")
+scale = Vector3(1, 0.75, 1)
+
+[node name="Puff3" type="MeshInstance3D" parent="Cloud0"]
+position = Vector3(1, 1.4, 0)
+mesh = SubResource("SphereMesh_42")
+surface_material_override/0 = ExtResource("40")
+scale = Vector3(1, 0.75, 1)
+
+[node name="Cloud1" type="Node3D" parent="."]
+position = Vector3(5, 24, -45)
+script = ExtResource("39")
+speed = 0.45
+
+[node name="Puff0" type="MeshInstance3D" parent="Cloud1"]
+position = Vector3(0, 0, 0)
+mesh = SubResource("SphereMesh_43")
+surface_material_override/0 = ExtResource("40")
+scale = Vector3(1, 0.75, 1)
+
+[node name="Puff1" type="MeshInstance3D" parent="Cloud1"]
+position = Vector3(3, -0.5, 0)
+mesh = SubResource("SphereMesh_44")
+surface_material_override/0 = ExtResource("40")
+scale = Vector3(1, 0.75, 1)
+
+[node name="Puff2" type="MeshInstance3D" parent="Cloud1"]
+position = Vector3(-3, -0.6, 0)
+mesh = SubResource("SphereMesh_45")
+surface_material_override/0 = ExtResource("40")
+scale = Vector3(1, 0.75, 1)
+
+[node name="Puff3" type="MeshInstance3D" parent="Cloud1"]
+position = Vector3(1, 1.4, 0)
+mesh = SubResource("SphereMesh_46")
+surface_material_override/0 = ExtResource("40")
+scale = Vector3(1, 0.75, 1)
+
+[node name="Cloud2" type="Node3D" parent="."]
+position = Vector3(25, 18, -25)
+script = ExtResource("39")
+speed = 0.7
+
+[node name="Puff0" type="MeshInstance3D" parent="Cloud2"]
+position = Vector3(0, 0, 0)
+mesh = SubResource("SphereMesh_47")
+surface_material_override/0 = ExtResource("40")
+scale = Vector3(1, 0.75, 1)
+
+[node name="Puff1" type="MeshInstance3D" parent="Cloud2"]
+position = Vector3(3, -0.5, 0)
+mesh = SubResource("SphereMesh_48")
+surface_material_override/0 = ExtResource("40")
+scale = Vector3(1, 0.75, 1)
+
+[node name="Puff2" type="MeshInstance3D" parent="Cloud2"]
+position = Vector3(-3, -0.6, 0)
+mesh = SubResource("SphereMesh_49")
+surface_material_override/0 = ExtResource("40")
+scale = Vector3(1, 0.75, 1)
+
+[node name="Puff3" type="MeshInstance3D" parent="Cloud2"]
+position = Vector3(1, 1.4, 0)
+mesh = SubResource("SphereMesh_50")
+surface_material_override/0 = ExtResource("40")
+scale = Vector3(1, 0.75, 1)
+
+[node name="Cloud3" type="Node3D" parent="."]
+position = Vector3(-15, 22, 30)
+script = ExtResource("39")
+speed = 0.5
+
+[node name="Puff0" type="MeshInstance3D" parent="Cloud3"]
+position = Vector3(0, 0, 0)
+mesh = SubResource("SphereMesh_51")
+surface_material_override/0 = ExtResource("40")
+scale = Vector3(1, 0.75, 1)
+
+[node name="Puff1" type="MeshInstance3D" parent="Cloud3"]
+position = Vector3(3, -0.5, 0)
+mesh = SubResource("SphereMesh_52")
+surface_material_override/0 = ExtResource("40")
+scale = Vector3(1, 0.75, 1)
+
+[node name="Puff2" type="MeshInstance3D" parent="Cloud3"]
+position = Vector3(-3, -0.6, 0)
+mesh = SubResource("SphereMesh_53")
+surface_material_override/0 = ExtResource("40")
+scale = Vector3(1, 0.75, 1)
+
+[node name="Puff3" type="MeshInstance3D" parent="Cloud3"]
+position = Vector3(1, 1.4, 0)
+mesh = SubResource("SphereMesh_54")
+surface_material_override/0 = ExtResource("40")
+scale = Vector3(1, 0.75, 1)
+
+[node name="Cloud4" type="Node3D" parent="."]
+position = Vector3(35, 26, 20)
+script = ExtResource("39")
+speed = 0.4
+
+[node name="Puff0" type="MeshInstance3D" parent="Cloud4"]
+position = Vector3(0, 0, 0)
+mesh = SubResource("SphereMesh_55")
+surface_material_override/0 = ExtResource("40")
+scale = Vector3(1, 0.75, 1)
+
+[node name="Puff1" type="MeshInstance3D" parent="Cloud4"]
+position = Vector3(3, -0.5, 0)
+mesh = SubResource("SphereMesh_56")
+surface_material_override/0 = ExtResource("40")
+scale = Vector3(1, 0.75, 1)
+
+[node name="Puff2" type="MeshInstance3D" parent="Cloud4"]
+position = Vector3(-3, -0.6, 0)
+mesh = SubResource("SphereMesh_57")
+surface_material_override/0 = ExtResource("40")
+scale = Vector3(1, 0.75, 1)
+
+[node name="Puff3" type="MeshInstance3D" parent="Cloud4"]
+position = Vector3(1, 1.4, 0)
+mesh = SubResource("SphereMesh_58")
+surface_material_override/0 = ExtResource("40")
+scale = Vector3(1, 0.75, 1)
