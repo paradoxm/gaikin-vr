@@ -126,3 +126,11 @@ godot --headless --path . --install-android-build-template --export-debug Quest 
 Число точек телепорта: уровни 1–2 — две, 3–4 — три, 5 — четыре.
 
 **Управление.** Контроллеры и отслеживание рук.
+
+## Лицензия / License
+
+Код (`scripts/`, `tests/`, `tools/`, `art/blender/`, шейдеры `*.gdshader`, сцены `*.tscn`) — [MIT](LICENSE).
+
+Лицензия MIT не распространяется на название, логотип, персонажа Гайкина, изображения, модели и звуки (`concepts/`, `art/ref/`, `textures/`, `materials/logo.png`, `icon.png`, `icons/`, `models/`, `assets/audio/`): они лежат здесь, чтобы игру можно было собрать и поиграть. У плагина в `addons/` свои лицензии.
+
+The MIT license covers the code only. The game's name, logo, character, images, models and sounds are not covered: they are included so that you can build and play the game. The plugin in `addons/` has its own licenses.
