@@ -1,8 +1,9 @@
 # Leather belt pouch (ref art/ref/bag.png): open top, rolled rim, front pocket with a rivet, belt loop at the back.
 # Blender: X across, -Y front (towards the player's view forward), Z up; origin at the pouch centre.
 import math
+import os
 import sys
-sys.path.insert(0, '/home/pxm/projects/games/gaikin-vr/art/blender')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *  # noqa
 from lib import _obj
 

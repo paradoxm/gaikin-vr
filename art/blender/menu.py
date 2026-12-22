@@ -1,15 +1,16 @@
 # Level map props. Reference: concepts/r1/12-map-ground.png. Layout (Godot x, z): art/menu_layout.json.
 # Run: blender --background --factory-startup --python $PWD/art/blender/menu.py [-- name ...]
+import os
 import json
 import math
 import sys
 import bmesh
 from mathutils import Vector
-sys.path.insert(0, '/home/pxm/projects/games/gaikin-vr/art/blender')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *  # noqa
 from lib import _obj
 
-L = json.load(open('/home/pxm/projects/games/gaikin-vr/art/menu_layout.json'))
+L = json.load(open(ROOT + '/art/menu_layout.json'))
 
 
 def gz(x, z, y=0.0):

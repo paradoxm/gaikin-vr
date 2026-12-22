@@ -1,8 +1,9 @@
 # Pipes, nut, gasket, valve wheel, wrenches, barrel. Reference: art/ref/*.png (concepts r1 sheet 3).
 # Run: blender --background --factory-startup --python art/blender/parts.py [-- name ...]
 import math
+import os
 import sys
-sys.path.insert(0, '/home/pxm/projects/games/gaikin-vr/art/blender')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *  # noqa
 from lib import _obj
 
@@ -126,7 +127,7 @@ def wrench_open():
     """Traced from the Gemini drawing art/ref/wrench_top.png (tools/trace_outline.py): jaw scaled to the nut
     (0.124 opening), handle shortened and slimmed to fit a hand. Origin at the grip centre, jaw centre at +Y."""
     import json
-    d = json.load(open('/home/pxm/projects/games/gaikin-vr/art/ref/wrench_outline.json'))
+    d = json.load(open(ROOT + '/art/ref/wrench_outline.json'))
     s = 0.124 / d['jaw_px']
     cx, fold, squeeze, origin = 375.0, 360.0, 0.22, 470.0
 

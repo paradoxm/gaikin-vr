@@ -1,8 +1,9 @@
 # Cartoon right hand for the VR controller. Godot: fingers point -Z, palm faces -X, Y up.
 # Separate objects with pivots at the knuckles: F0..F3, Thumb (curl = rotation around Godot Y).
 import math
+import os
 import sys
-sys.path.insert(0, '/home/pxm/projects/games/gaikin-vr/art/blender')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *  # noqa
 
 

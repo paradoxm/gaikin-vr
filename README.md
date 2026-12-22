@@ -8,8 +8,29 @@
 
 ## Как собрать и проверить
 
-- Godot 4.8 (`~/bin/godot`), Android SDK `~/Android/Sdk`, плагин OpenXR Vendors в `addons/`.
-- APK для Quest: `godot --headless --path . --export-debug Quest build/gaikin-vr.apk`, поставить: `adb install -r build/gaikin-vr.apk`.
+Нужно:
+
+- [Godot 4.8](https://godotengine.org/download) (обычная сборка, не .NET; ниже команда `godot`) и шаблоны экспорта той же версии: в редакторе Editor → Manage Export Templates → Download and Install.
+- JDK 17 или новее (проверено на 21).
+- Android SDK: Platform 36, Build-Tools 36.1.0, Platform-Tools (в них `adb`).
+- В редакторе Editor → Editor Settings → Export → Android указать `Java SDK Path` и `Android SDK Path`.
+
+Плагин OpenXR Vendors, модели, текстуры и звуки уже лежат в репозитории; Blender и ключи каких-либо сервисов для сборки не нужны.
+
+```bash
+git clone https://github.com/paradoxm/gaikin-vr.git
+cd gaikin-vr
+mkdir -p build
+godot --headless --path . --import
+godot --headless --path . --install-android-build-template --export-debug Quest build/gaikin-vr.apk
+```
+
+Повторные сборки — без `--install-android-build-template`. Первая сборка скачивает зависимости Gradle, нужен интернет.
+
+Установка на шлем: включить на Quest режим разработчика, подключить по USB, разрешить отладку в шлеме, затем `adb install -r build/gaikin-vr.apk`. Игра появится в библиотеке в разделе «Неизвестные источники».
+
+Без шлема:
+
 - Автотест всего уровня без шлема (рука-симулятор, перехваты, ключ, протечки, победа; скриншоты в `/tmp/gaikin-shots`): `godot --path . --xr-mode off -- --autotest`.
 - Главное меню без шлема (снимки карты, наведение и нажатие на табличку уровня): `godot --path . --xr-mode off -- --menu`.
 - Витрина моделей крупным планом (`/tmp/gaikin-showcase`): `godot --path . --xr-mode off -- --showcase`.

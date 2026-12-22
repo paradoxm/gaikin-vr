@@ -1,11 +1,13 @@
 # Shared helpers for the model scripts. Blender is Z-up; glTF export turns it into Godot's Y-up:
 # Godot (x, y, z) = Blender (x, z, -y).
 import math
+import os
 import bmesh
 import bpy
 from mathutils import Euler, Matrix, Vector
 
-OUT = '/home/pxm/projects/games/gaikin-vr/models/'
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+OUT = ROOT + '/models/'
 
 
 def reset():

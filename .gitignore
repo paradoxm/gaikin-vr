@@ -2,3 +2,4 @@
 /android/
 build/
 audio_src/
+__pycache__/

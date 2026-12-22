@@ -1,9 +1,10 @@
 # Backyard props. Reference: concepts/r1/2-places.png (backyard, top right).
 # Run: blender --background --factory-startup --python $PWD/art/blender/env.py [-- name ...]
 import math
+import os
 import random
 import sys
-sys.path.insert(0, '/home/pxm/projects/games/gaikin-vr/art/blender')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *  # noqa
 from lib import _obj
 
